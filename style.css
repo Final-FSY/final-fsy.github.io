@@ -329,3 +329,39 @@ footer {
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 .reveal.visible { opacity: 1; transform: translateY(0); }
+
+
+/* ============ 暴食状元入口（整活按钮） ============ */
+.feast-wrap { margin-top: 30px; text-align: center; }
+.feast-btn {
+  display: inline-block;
+  padding: 18px 36px;
+  border-radius: 999px;
+  font-size: clamp(16px, 2.4vw, 22px);
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: #2a1400;
+  background: linear-gradient(135deg, #ffd166, #ff9f1c 55%, #e63946);
+  box-shadow: 0 10px 34px rgba(255, 159, 28, .45), 0 0 0 3px rgba(255, 209, 102, .25);
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+  animation: feastPulse 1.6s ease-in-out infinite;
+  transition: transform .15s;
+}
+.feast-btn:hover { transform: translateY(-2px) scale(1.02); }
+.feast-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.65) 48%, transparent 62%);
+  background-size: 250% 100%;
+  animation: feastShine 2.6s linear infinite;
+  pointer-events: none;
+}
+@keyframes feastPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+@keyframes feastShine { from { background-position: 200% 0; } to { background-position: -60% 0; } }
+@media (max-width: 520px) {
+  .feast-btn { padding: 15px 22px; font-size: 15px; letter-spacing: .5px; }
+}
+
