@@ -19,13 +19,52 @@
     body {
       --accent: #e11d2f;          /* 主题色换成正红 */
       --accent-soft: #ff6b78;
+      --text: #f5f5f7;
+      --muted: #8b90a0;
+      --border: rgba(255, 255, 255, 0.12);
+      --link: #ff8a95;
+      --bg: #0a0b0d;
       --paper: #f6f2e7;           /* 答题卡米黄 */
       --ink: #23242a;
       background: #0a0b0d;
+      color: #e8ecf4;
     }
-    /* 全站的橙色光晕在这页换成红色 */
-    body::before { background: radial-gradient(circle, rgba(225, 29, 47, 0.18), transparent 60%); }
-    body::after  { background: radial-gradient(circle, rgba(225, 29, 47, 0.10), transparent 60%); }
+    /* 全站公共样式换成苹果风后，这一页继续保留红黑海报皮肤 */
+    nav {
+      background: rgba(10, 11, 13, 0.72);
+      border-bottom-color: rgba(255, 255, 255, 0.10);
+    }
+    .logo { color: #fff; }
+    nav a:not(.logo) { color: #f5f5f7; }
+    h2 { font-size: 28px; letter-spacing: 0; margin-bottom: 8px; }
+    h2::after {
+      content: ""; display: block; width: 44px; height: 3px; border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      margin-top: 10px;
+    }
+    .section-desc { font-size: 15px; margin-bottom: 24px; color: #8b90a0; }
+    .card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 16px;
+      color: #d5d8e0;
+      padding: 28px;
+    }
+    footer {
+      background: transparent;
+      color: #8b90a0;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+      text-align: center;
+      padding: 28px 20px;
+    }
+    footer a { color: #ff8a95; }
+    /* 红色光晕 */
+    body::before, body::after {
+      content: ""; position: fixed; pointer-events: none; z-index: -1;
+      width: 60vw; height: 60vw;
+    }
+    body::before { top: -20%; left: -10%; background: radial-gradient(circle, rgba(225, 29, 47, 0.18), transparent 60%); }
+    body::after  { bottom: -30%; right: -10%; width: 70vw; height: 70vw; background: radial-gradient(circle, rgba(225, 29, 47, 0.10), transparent 60%); }
 
     /* ================= 第一屏 ================= */
     .song-hero {
@@ -581,7 +620,7 @@
 <body>
 
   <nav>
-    <a class="logo" href="index.html">🦐 范小皮</a>
+    <a class="logo" href="index.html">范小皮</a>
     <div>
       <a href="song-aihecheng.html">爱和城</a>
       <a href="pipixia.html">皮皮虾</a>
