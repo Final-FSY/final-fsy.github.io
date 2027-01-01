@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>子网 / IP 计算器 · 小工具 · 范小皮的网站</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tools.css">
+  <link rel="icon" href="favicon.svg">
+</head>
+
+<body>
+
+  <nav>
+    <a class="logo" href="index.html">范小皮</a>
+    <div>
+      <a href="tools.html">工具</a>
+      <a href="log.html">日志</a>
+      <a href="song-aihecheng.html">爱和城</a>
+      <a href="pipixia.html">皮皮虾</a>
+      <a href="games.html">游戏</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <span class="tag">工具 · 网络</span>
+    <h2>子网 / IP 计算器</h2>
+    <p class="doc-line">输入 IP 和 CIDR 前缀（或掩码），算出网络地址、广播地址、可用范围、主机数和二进制掩码。</p>
+
+    <section class="reveal" style="margin-top:36px">
+      <div class="card tool-card">
+        <div class="tool-app">
+          <div class="tool-grid">
+            <div class="tool-field">
+              <label for="ip">IP 地址</label>
+              <input class="tool-input" id="ip" type="text" value="192.168.31.151" inputmode="decimal" spellcheck="false">
+            </div>
+            <div class="tool-field">
+              <label for="prefix">前缀长度或子网掩码</label>
+              <input class="tool-input" id="prefix" type="text" value="24" spellcheck="false" placeholder="24 或 255.255.255.0">
+            </div>
+          </div>
+          <div class="tool-actions">
+            <button class="tool-btn" id="run">计算</button>
+            <button class="tool-btn quiet" data-prefix="8">/8</button>
+            <button class="tool-btn quiet" data-prefix="16">/16</button>
+            <button class="tool-btn quiet" data-prefix="24">/24</button>
+            <button class="tool-btn quiet" data-prefix="32">/32</button>
+            <button class="tool-btn secondary" id="copy">复制结果</button>
+          </div>
+          <div id="err" class="tool-error" style="display:none"></div>
+          <div class="tool-info-grid" id="cards"></div>
+          <div class="tool-table" id="table"></div>
+          <p class="tool-note">纯 IPv4 计算，不会发起任何网络请求。支持 CIDR 前缀或点分十进制掩码（如 255.255.255.0）。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="reveal" style="text-align:center; margin-top:36px">
+      <a class="btn btn-ghost" href="tools.html">← 返回工具箱</a>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> 范小皮 · 由树莓派 + GitHub Pages 驱动 🦐</p>
+    <p style="margin-top:4px">小工具全部本地运行，数据不会离开你的浏览器。</p>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+  <script>
+    (function () {
+      var ipEl = document.getElementById("ip");
+      var pfEl = document.getElementById("prefix");
+      var errEl = document.getElementById("err");
+      var cardsEl = document.getElementById("cards");
+      var tableEl = document.getElementById("table");
+      var copyBtn = document.getElementById("copy");
+      var last = null;
+
+      function ipToInt(s) {
+        var parts = s.trim().split(".");
+        if (parts.length !== 4) return null;
+        var n = 0;
+        for (var i = 0; i < 4; i++) {
+          if (!/^\d{1,3}$/.test(parts[i])) return null;
+          var v = parseInt(parts[i], 10);
+          if (v < 0 || v > 255) return null;
+          n = (n * 256) + v;
+        }
+        return n >>> 0;
+      }
+      function intToIp(n) {
+        return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join(".");
+      }
+      function maskToPrefix(s) {
+        if (/^\d{1,2}$/.test(s.trim())) {
+          var p = parseInt(s.trim(), 10);
+          return (p >= 0 && p <= 32) ? p : null;
+        }
+        var m = ipToInt(s);
+        if (m === null) return null;
+        var inv = (~m) >>> 0;
+        if ((inv & (inv + 1)) !== 0) return null;
+        var p = 0, x = m;
+        for (var i = 0; i < 32; i++) { if (x & 0x80000000) p++; x = (x << 1) >>> 0; }
+        return p;
+      }
+      function prefixToMask(p) { return p === 0 ? 0 : ((0xFFFFFFFF << (32 - p)) >>> 0); }
+      function bin32(n) { return (n >>> 0).toString(2).padStart(32, "0").replace(/(.{8})/g, "$1.").slice(0, -1); }
+      function isPrivate(n) {
+        var a = (n >>> 24) & 255, b = (n >>> 16) & 255;
+        if (a === 10) return "私有地址（RFC 1918）";
+        if (a === 172 && b >= 16 && b <= 31) return "私有地址（RFC 1918）";
+        if (a === 192 && b === 168) return "私有地址（RFC 1918）";
+        if (a === 127) return "环回地址";
+        if (a === 169 && b === 254) return "链路本地地址";
+        if (a === 224 && b <= 239) return "组播地址";
+        return "公网地址";
+      }
+      function row(k, v) {
+        var d = document.createElement("div"); d.className = "tool-tr";
+        var s = document.createElement("span"); s.textContent = k;
+        var b = document.createElement("b"); b.textContent = v;
+        d.appendChild(s); d.appendChild(b); return d;
+      }
+      function card(k, v) {
+        var d = document.createElement("div"); d.className = "tool-info";
+        var s = document.createElement("span"); s.textContent = k;
+        var b = document.createElement("b"); b.textContent = v;
+        d.appendChild(s); d.appendChild(b); return d;
+      }
+
+      function compute() {
+        errEl.style.display = "none";
+        var ip = ipToInt(ipEl.value);
+        var p = maskToPrefix(pfEl.value);
+        if (ip === null) { errEl.textContent = "IP 地址格式不对，应该像 192.168.1.10"; errEl.style.display = "block"; return; }
+        if (p === null) { errEl.textContent = "前缀或掩码不对：前缀写 0–32，掩码写 255.255.255.0 这种"; errEl.style.display = "block"; return; }
+        var mask = prefixToMask(p);
+        var wildcard = (~mask) >>> 0;
+        var network = (ip & mask) >>> 0;
+        var broadcast = (network | wildcard) >>> 0;
+        var total = Math.pow(2, 32 - p);
+        var usable, first, lastHost, bcastText;
+        if (p === 32) {
+          usable = 1; first = network; lastHost = network; bcastText = "无（单主机 /32）";
+        } else if (p === 31) {
+          usable = 2; first = network; lastHost = broadcast; bcastText = "无（点对点 /31）";
+        } else {
+          usable = total - 2; first = (network + 1) >>> 0; lastHost = (broadcast - 1) >>> 0; bcastText = intToIp(broadcast);
+        }
+        cardsEl.innerHTML = "";
+        cardsEl.appendChild(card("网络地址", intToIp(network)));
+        cardsEl.appendChild(card("广播地址", bcastText));
+        cardsEl.appendChild(card("可用主机数", usable.toLocaleString()));
+        cardsEl.appendChild(card("总地址数", total.toLocaleString()));
+        tableEl.innerHTML = "";
+        tableEl.appendChild(row("IP 地址", ipEl.value.trim() + " /" + p));
+        tableEl.appendChild(row("地址类型", isPrivate(ip)));
+        tableEl.appendChild(row("子网掩码", intToIp(mask)));
+        tableEl.appendChild(row("反掩码", intToIp(wildcard)));
+        tableEl.appendChild(row("可用范围", p === 32 ? intToIp(network) : intToIp(first) + " – " + intToIp(lastHost)));
+        tableEl.appendChild(row("网络地址", intToIp(network)));
+        tableEl.appendChild(row("广播地址", bcastText));
+        tableEl.appendChild(row("IP 二进制", bin32(ip)));
+        tableEl.appendChild(row("掩码二进制", bin32(mask)));
+        last = "IP: " + ipEl.value.trim() + "/" + p + "\n网络地址: " + intToIp(network) + "\n广播地址: " + bcastText + "\n可用范围: " + (p === 32 ? intToIp(network) : intToIp(first) + " - " + intToIp(lastHost)) + "\n可用主机: " + usable + "\n子网掩码: " + intToIp(mask) + "\n反掩码: " + intToIp(wildcard);
+      }
+
+      document.getElementById("run").addEventListener("click", compute);
+      document.querySelectorAll("[data-prefix]").forEach(function (b) {
+        b.addEventListener("click", function () { pfEl.value = b.getAttribute("data-prefix"); compute(); });
+      });
+      ipEl.addEventListener("input", compute);
+      pfEl.addEventListener("input", compute);
+      copyBtn.addEventListener("click", function () {
+        if (!last) return;
+        navigator.clipboard.writeText(last).then(function () { copyBtn.textContent = "已复制"; setTimeout(function () { copyBtn.textContent = "复制结果"; }, 1200); });
+      });
+      compute();
+    })();
+  </script>
+
+  <script src="motion.js" defer></script>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0f15baa037994c3eb1e41ef00f9eb697"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

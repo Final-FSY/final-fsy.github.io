@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文本工具箱 · 小工具 · 范小皮的网站</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tools.css">
+  <link rel="icon" href="favicon.svg">
+</head>
+
+<body>
+
+  <nav>
+    <a class="logo" href="index.html">范小皮</a>
+    <div>
+      <a href="tools.html">工具</a>
+      <a href="log.html">日志</a>
+      <a href="song-aihecheng.html">爱和城</a>
+      <a href="pipixia.html">皮皮虾</a>
+      <a href="games.html">游戏</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <span class="tag">工具 · 文本</span>
+    <h2>文本工具箱</h2>
+    <p class="doc-line">字数统计、去重排序、大小写转换、去空行和反转行序，写东西时随手用。</p>
+
+    <section class="reveal" style="margin-top:36px">
+      <div class="card tool-card">
+        <div class="tool-app">
+          <div class="tool-field">
+            <label for="txt">文本</label>
+            <textarea class="tool-textarea" id="txt" style="min-height:240px" spellcheck="false" placeholder="把文本贴在这里…"></textarea>
+          </div>
+          <div class="tool-info-grid" id="stats"></div>
+          <div class="tool-actions">
+            <button class="tool-btn quiet" data-act="dedupe">去重（保留首次）</button>
+            <button class="tool-btn quiet" data-act="dedupeSort">去重并排序</button>
+            <button class="tool-btn quiet" data-act="upper">转大写</button>
+            <button class="tool-btn quiet" data-act="lower">转小写</button>
+            <button class="tool-btn quiet" data-act="trim">去空行</button>
+            <button class="tool-btn quiet" data-act="reverse">反转行序</button>
+            <button class="tool-btn secondary" id="copy">复制文本</button>
+            <button class="tool-btn secondary" id="clear">清空</button>
+          </div>
+          <p class="tool-note">统计实时更新；所有操作直接改文本框里的内容，可以手动 Ctrl+Z 撤销。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="reveal" style="text-align:center; margin-top:36px">
+      <a class="btn btn-ghost" href="tools.html">← 返回工具箱</a>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> 范小皮 · 由树莓派 + GitHub Pages 驱动 🦐</p>
+    <p style="margin-top:4px">小工具全部本地运行，数据不会离开你的浏览器。</p>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+  <script>
+    (function () {
+      var txt = document.getElementById("txt");
+      var stats = document.getElementById("stats");
+      var copyBtn = document.getElementById("copy");
+      var clearBtn = document.getElementById("clear");
+
+      function addStat(label, value) {
+        var d = document.createElement("div"); d.className = "tool-info";
+        var s = document.createElement("span"); s.textContent = label;
+        var b = document.createElement("b"); b.textContent = value;
+        d.appendChild(s); d.appendChild(b); stats.appendChild(d);
+      }
+      function update() {
+        var v = txt.value;
+        var chinese = (v.match(/[\u4e00-\u9fff]/g) || []).length;
+        var words = (v.match(/[A-Za-z0-9]+(?:['-][A-Za-z0-9]+)*/g) || []).length;
+        var lines = v === "" ? 0 : v.split(/\r?\n/).length;
+        var bytes = new TextEncoder().encode(v).length;
+        stats.innerHTML = "";
+        addStat("总字符数", v.length.toLocaleString());
+        addStat("不含空白", v.replace(/\s/g, "").length.toLocaleString());
+        addStat("中文汉字", chinese.toLocaleString());
+        addStat("英文 / 数字词", words.toLocaleString());
+        addStat("行数", lines.toLocaleString());
+        addStat("UTF-8 字节", bytes.toLocaleString());
+      }
+      txt.addEventListener("input", update);
+      document.querySelectorAll("[data-act]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var act = btn.getAttribute("data-act");
+          var lines = txt.value.split(/\r?\n/);
+          if (act === "dedupe") {
+            var seen = {}, out = [];
+            lines.forEach(function (l) { if (!Object.prototype.hasOwnProperty.call(seen, l)) { seen[l] = 1; out.push(l); } });
+            txt.value = out.join("\n");
+          } else if (act === "dedupeSort") {
+            var uniq = Array.from(new Set(lines));
+            uniq.sort(function (a, b) { return a.localeCompare(b, "zh-CN"); });
+            txt.value = uniq.join("\n");
+          } else if (act === "upper") {
+            txt.value = txt.value.toUpperCase();
+          } else if (act === "lower") {
+            txt.value = txt.value.toLowerCase();
+          } else if (act === "trim") {
+            txt.value = lines.filter(function (l) { return l.trim() !== ""; }).join("\n");
+          } else if (act === "reverse") {
+            txt.value = lines.reverse().join("\n");
+          }
+          update();
+        });
+      });
+      copyBtn.addEventListener("click", function () {
+        navigator.clipboard.writeText(txt.value).then(function () {
+          copyBtn.textContent = "已复制";
+          setTimeout(function () { copyBtn.textContent = "复制文本"; }, 1200);
+        });
+      });
+      clearBtn.addEventListener("click", function () { txt.value = ""; update(); });
+      update();
+    })();
+  </script>
+
+  <script src="motion.js" defer></script>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0f15baa037994c3eb1e41ef00f9eb697"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

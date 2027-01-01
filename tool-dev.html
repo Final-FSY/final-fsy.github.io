@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>开发者百宝箱 · 小工具 · 范小皮的网站</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tools.css">
+  <link rel="icon" href="favicon.svg">
+</head>
+
+<body>
+
+  <nav>
+    <a class="logo" href="index.html">范小皮</a>
+    <div>
+      <a href="tools.html">工具</a>
+      <a href="log.html">日志</a>
+      <a href="song-aihecheng.html">爱和城</a>
+      <a href="pipixia.html">皮皮虾</a>
+      <a href="games.html">游戏</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <span class="tag">工具 · 开发</span>
+    <h2>开发者百宝箱</h2>
+    <p class="doc-line">JSON、Base64、URL、时间戳、正则和文本 Diff 六个常用工具，一个页面搞定。</p>
+
+    <section class="reveal" style="margin-top:36px">
+      <div class="card tool-card">
+        <div class="tool-app">
+          <div class="tool-tabs" id="devTabs">
+            <button class="tool-tab active" data-tab="json">JSON</button>
+            <button class="tool-tab" data-tab="b64">Base64</button>
+            <button class="tool-tab" data-tab="url">URL</button>
+            <button class="tool-tab" data-tab="time">时间戳</button>
+            <button class="tool-tab" data-tab="regex">正则</button>
+            <button class="tool-tab" data-tab="diff">Diff</button>
+          </div>
+
+          <div class="tool-pane active" id="pane-json">
+            <div class="tool-field">
+              <label for="jsonIn">JSON 输入</label>
+              <textarea class="tool-textarea" id="jsonIn" spellcheck="false" placeholder='{"name":"范小皮","site":"final-fsy.github.io"}'></textarea>
+            </div>
+            <div class="tool-actions">
+              <button class="tool-btn" id="jsonFmt">格式化</button>
+              <button class="tool-btn quiet" id="jsonMin">压缩</button>
+              <button class="tool-btn secondary" id="jsonCheck">校验</button>
+              <button class="tool-btn quiet" id="jsonCopy">复制结果</button>
+            </div>
+            <div class="tool-field">
+              <label for="jsonOut">输出</label>
+              <textarea class="tool-textarea" id="jsonOut" spellcheck="false" readonly></textarea>
+            </div>
+            <div class="tool-note" id="jsonMsg">格式化使用 2 空格缩进；校验只提示是否合法和错误位置。</div>
+          </div>
+
+          <div class="tool-pane" id="pane-b64">
+            <div class="tool-field">
+              <label for="b64In">文本（UTF-8）</label>
+              <textarea class="tool-textarea short" id="b64In" spellcheck="false" placeholder="输入要编码或解码的文本"></textarea>
+            </div>
+            <div class="tool-actions">
+              <button class="tool-btn" id="b64Enc">编码为 Base64</button>
+              <button class="tool-btn quiet" id="b64Dec">解码</button>
+              <button class="tool-btn secondary" id="b64Copy">复制结果</button>
+            </div>
+            <div class="tool-field">
+              <label for="b64Out">输出</label>
+              <textarea class="tool-textarea short" id="b64Out" spellcheck="false" readonly></textarea>
+            </div>
+            <div class="tool-note" id="b64Msg">支持中文和 emoji，编码/解码都在本机完成。</div>
+          </div>
+
+          <div class="tool-pane" id="pane-url">
+            <div class="tool-field">
+              <label for="urlIn">文本或 URL 参数</label>
+              <textarea class="tool-textarea short" id="urlIn" spellcheck="false" placeholder="例如：https://example.com/?q=你好 世界"></textarea>
+            </div>
+            <div class="tool-actions">
+              <button class="tool-btn" id="urlEnc">URL 编码</button>
+              <button class="tool-btn quiet" id="urlDec">URL 解码</button>
+              <button class="tool-btn secondary" id="urlCopy">复制结果</button>
+            </div>
+            <div class="tool-field">
+              <label for="urlOut">输出</label>
+              <textarea class="tool-textarea short" id="urlOut" spellcheck="false" readonly></textarea>
+            </div>
+            <div class="tool-note" id="urlMsg">使用 encodeURIComponent / decodeURIComponent，适合处理单个参数。</div>
+          </div>
+
+          <div class="tool-pane" id="pane-time">
+            <div class="tool-grid">
+              <div class="tool-field">
+                <label for="tsIn">Unix 时间戳（秒或毫秒）</label>
+                <input class="tool-input" id="tsIn" type="text" inputmode="numeric" spellcheck="false" placeholder="例如 1798800000">
+              </div>
+              <div class="tool-field">
+                <label for="dtIn">日期时间 → 时间戳</label>
+                <input class="tool-input" id="dtIn" type="datetime-local">
+              </div>
+            </div>
+            <div class="tool-actions">
+              <button class="tool-btn" id="tsNow">填入当前时间戳</button>
+              <button class="tool-btn quiet" id="dtToTs">选中的日期转时间戳</button>
+            </div>
+            <div class="tool-info-grid" id="timeInfo"></div>
+            <div class="tool-note" id="timeMsg">时间戳会按本地时区显示，同时给出 UTC ISO 时间。</div>
+          </div>
+
+          <div class="tool-pane" id="pane-regex">
+            <div class="tool-grid">
+              <div class="tool-field">
+                <label for="rePattern">正则表达式（不带斜杠）</label>
+                <input class="tool-input" id="rePattern" type="text" spellcheck="false" placeholder="\d+">
+              </div>
+              <div class="tool-field">
+                <label for="reFlags">标志（g i m s u y）</label>
+                <input class="tool-input" id="reFlags" type="text" value="g" spellcheck="false">
+              </div>
+            </div>
+            <div class="tool-field">
+              <label for="reText">测试文本</label>
+              <textarea class="tool-textarea short" id="reText" spellcheck="false">abc 123 def 456</textarea>
+            </div>
+            <div class="tool-actions">
+              <button class="tool-btn" id="reRun">测试匹配</button>
+            </div>
+            <div class="tool-note" id="reMsg">点「测试匹配」查看结果。</div>
+            <div class="match-list" id="reList"></div>
+          </div>
+
+          <div class="tool-pane" id="pane-diff">
+            <div class="tool-grid">
+              <div class="tool-field">
+                <label for="diffA">原文</label>
+                <textarea class="tool-textarea short" id="diffA" spellcheck="false"></textarea>
+              </div>
+              <div class="tool-field">
+                <label for="diffB">新文</label>
+                <textarea class="tool-textarea short" id="diffB" spellcheck="false"></textarea>
+              </div>
+            </div>
+            <div class="tool-actions">
+              <button class="tool-btn" id="diffRun">对比</button>
+              <button class="tool-btn quiet" id="diffSwap">交换两边</button>
+            </div>
+            <div class="tool-note" id="diffMsg">按行对比，最多处理 600 行。</div>
+            <div class="diff-out" id="diffOut"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="reveal" style="text-align:center; margin-top:36px">
+      <a class="btn btn-ghost" href="tools.html">← 返回工具箱</a>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> 范小皮 · 由树莓派 + GitHub Pages 驱动 🦐</p>
+    <p style="margin-top:4px">小工具全部本地运行，数据不会离开你的浏览器。</p>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll("#devTabs .tool-tab");
+      var panes = document.querySelectorAll(".tool-pane");
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          tabs.forEach(function (t) { t.classList.remove("active"); });
+          panes.forEach(function (p) { p.classList.remove("active"); });
+          tab.classList.add("active");
+          document.getElementById("pane-" + tab.getAttribute("data-tab")).classList.add("active");
+        });
+      });
+
+      function msg(el, text, cls) { el.className = cls || "tool-note"; el.textContent = text; }
+      function copyText(text, btn, label) {
+        navigator.clipboard.writeText(text).then(function () {
+          var old = btn.textContent; btn.textContent = "已复制";
+          setTimeout(function () { btn.textContent = old; }, 1200);
+        });
+      }
+
+      // ---- JSON ----
+      var jsonIn = document.getElementById("jsonIn"), jsonOut = document.getElementById("jsonOut"), jsonMsg = document.getElementById("jsonMsg");
+      document.getElementById("jsonFmt").addEventListener("click", function () {
+        try { jsonOut.value = JSON.stringify(JSON.parse(jsonIn.value), null, 2); msg(jsonMsg, "格式化完成", "tool-ok"); }
+        catch (e) { msg(jsonMsg, "JSON 不合法：" + e.message, "tool-error"); }
+      });
+      document.getElementById("jsonMin").addEventListener("click", function () {
+        try { jsonOut.value = JSON.stringify(JSON.parse(jsonIn.value)); msg(jsonMsg, "压缩完成", "tool-ok"); }
+        catch (e) { msg(jsonMsg, "JSON 不合法：" + e.message, "tool-error"); }
+      });
+      document.getElementById("jsonCheck").addEventListener("click", function () {
+        try { JSON.parse(jsonIn.value); msg(jsonMsg, "✓ JSON 合法", "tool-ok"); }
+        catch (e) { msg(jsonMsg, "✗ JSON 不合法：" + e.message, "tool-error"); }
+      });
+      document.getElementById("jsonCopy").addEventListener("click", function (e) { copyText(jsonOut.value, e.currentTarget); });
+
+      // ---- Base64 ----
+      var b64In = document.getElementById("b64In"), b64Out = document.getElementById("b64Out"), b64Msg = document.getElementById("b64Msg");
+      function bytesToB64(bytes) { var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s); }
+      document.getElementById("b64Enc").addEventListener("click", function () {
+        try { b64Out.value = bytesToB64(new TextEncoder().encode(b64In.value)); msg(b64Msg, "编码完成", "tool-ok"); }
+        catch (e) { msg(b64Msg, "编码失败：" + e.message, "tool-error"); }
+      });
+      document.getElementById("b64Dec").addEventListener("click", function () {
+        try {
+          var bin = atob(b64In.value.replace(/\s+/g, ""));
+          var bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          b64Out.value = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+          msg(b64Msg, "解码完成", "tool-ok");
+        } catch (e) { msg(b64Msg, "解码失败：不是合法的 Base64", "tool-error"); }
+      });
+      document.getElementById("b64Copy").addEventListener("click", function (e) { copyText(b64Out.value, e.currentTarget); });
+
+      // ---- URL ----
+      var urlIn = document.getElementById("urlIn"), urlOut = document.getElementById("urlOut"), urlMsg = document.getElementById("urlMsg");
+      document.getElementById("urlEnc").addEventListener("click", function () {
+        try { urlOut.value = encodeURIComponent(urlIn.value); msg(urlMsg, "编码完成", "tool-ok"); }
+        catch (e) { msg(urlMsg, "编码失败：" + e.message, "tool-error"); }
+      });
+      document.getElementById("urlDec").addEventListener("click", function () {
+        try { urlOut.value = decodeURIComponent(urlIn.value); msg(urlMsg, "解码完成", "tool-ok"); }
+        catch (e) { msg(urlMsg, "解码失败：包含不完整的 % 序列", "tool-error"); }
+      });
+      document.getElementById("urlCopy").addEventListener("click", function (e) { copyText(urlOut.value, e.currentTarget); });
+
+      // ---- 时间戳 ----
+      var tsIn = document.getElementById("tsIn"), dtIn = document.getElementById("dtIn"), timeInfo = document.getElementById("timeInfo"), timeMsg = document.getElementById("timeMsg");
+      function addInfo(label, value) {
+        var d = document.createElement("div"); d.className = "tool-info";
+        var s = document.createElement("span"); s.textContent = label;
+        var b = document.createElement("b"); b.textContent = value;
+        d.appendChild(s); d.appendChild(b); timeInfo.appendChild(d);
+      }
+      function showTs(ms) {
+        if (!isFinite(ms) || ms < 0) { msg(timeMsg, "时间戳格式不对", "tool-error"); return; }
+        var d = new Date(ms);
+        if (isNaN(d.getTime())) { msg(timeMsg, "时间戳超出范围", "tool-error"); return; }
+        timeInfo.innerHTML = "";
+        addInfo("秒级时间戳", Math.floor(ms / 1000));
+        addInfo("毫秒时间戳", ms);
+        addInfo("本地时间", d.toLocaleString("zh-CN", { hour12: false }));
+        addInfo("UTC 时间", d.toISOString().replace("T", " ").replace(/\.\d+Z$/, " UTC"));
+        msg(timeMsg, "转换完成", "tool-ok");
+      }
+      tsIn.addEventListener("input", function () {
+        var v = tsIn.value.trim();
+        if (!v) { timeInfo.innerHTML = ""; msg(timeMsg, "输入秒或毫秒时间戳", "tool-note"); return; }
+        if (!/^\d+$/.test(v)) { msg(timeMsg, "时间戳只能是数字", "tool-error"); return; }
+        var n = Number(v);
+        showTs(v.length <= 10 ? n * 1000 : n);
+      });
+      document.getElementById("tsNow").addEventListener("click", function () {
+        var ms = Date.now(); tsIn.value = Math.floor(ms / 1000); showTs(ms);
+      });
+      document.getElementById("dtToTs").addEventListener("click", function () {
+        if (!dtIn.value) { msg(timeMsg, "先选一个日期时间", "tool-error"); return; }
+        var ms = new Date(dtIn.value).getTime();
+        tsIn.value = Math.floor(ms / 1000);
+        showTs(ms);
+      });
+
+      // ---- 正则 ----
+      var rePattern = document.getElementById("rePattern"), reFlags = document.getElementById("reFlags"), reText = document.getElementById("reText"), reList = document.getElementById("reList"), reMsg = document.getElementById("reMsg");
+      document.getElementById("reRun").addEventListener("click", function () {
+        reList.innerHTML = "";
+        var flags = reFlags.value.trim();
+        if (flags.indexOf("g") === -1) flags += "g";
+        var re;
+        try { re = new RegExp(rePattern.value, flags); }
+        catch (e) { msg(reMsg, "正则不合法：" + e.message, "tool-error"); return; }
+        var m, count = 0;
+        while ((m = re.exec(reText.value)) !== null) {
+          count++;
+          var item = document.createElement("div"); item.className = "match-item";
+          var idx = document.createElement("span"); idx.textContent = "#" + count + " @" + m.index;
+          item.appendChild(idx);
+          item.appendChild(document.createTextNode(m[0] === "" ? "(空匹配)" : m[0]));
+          reList.appendChild(item);
+          if (m[0] === "") re.lastIndex++;
+          if (count >= 200) break;
+        }
+        if (count) msg(reMsg, "匹配到 " + count + " 处" + (count >= 200 ? "（只显示前 200 处）" : ""), "tool-ok");
+        else msg(reMsg, "没有匹配到内容", "tool-note");
+      });
+
+      // ---- Diff ----
+      var diffA = document.getElementById("diffA"), diffB = document.getElementById("diffB"), diffOut = document.getElementById("diffOut"), diffMsg = document.getElementById("diffMsg");
+      function lcsDiff(a, b) {
+        var n = a.length, m = b.length;
+        var dp = Array.from({ length: n + 1 }, function () { return new Uint16Array(m + 1); });
+        for (var i = n - 1; i >= 0; i--) for (var j = m - 1; j >= 0; j--) {
+          dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+        var out = [], i = 0, j = 0;
+        while (i < n && j < m) {
+          if (a[i] === b[j]) { out.push(["same", a[i]]); i++; j++; }
+          else if (dp[i + 1][j] >= dp[i][j + 1]) { out.push(["del", a[i]]); i++; }
+          else { out.push(["add", b[j]]); j++; }
+        }
+        while (i < n) out.push(["del", a[i++]]);
+        while (j < m) out.push(["add", b[j++]]);
+        return out;
+      }
+      document.getElementById("diffRun").addEventListener("click", function () {
+        var a = diffA.value.split(/\r?\n/), b = diffB.value.split(/\r?\n/);
+        if (a.length > 600 || b.length > 600) { msg(diffMsg, "行数太多（最多 600 行），不然浏览器会卡", "tool-error"); return; }
+        var res = lcsDiff(a, b), adds = 0, dels = 0;
+        diffOut.innerHTML = "";
+        res.forEach(function (r) {
+          var d = document.createElement("div"); d.className = "diff-line " + r[0];
+          d.textContent = (r[0] === "add" ? "+ " : r[0] === "del" ? "- " : "  ") + r[1];
+          diffOut.appendChild(d);
+          if (r[0] === "add") adds++; if (r[0] === "del") dels++;
+        });
+        msg(diffMsg, "+" + adds + " 行 / -" + dels + " 行", "tool-ok");
+      });
+      document.getElementById("diffSwap").addEventListener("click", function () {
+        var t = diffA.value; diffA.value = diffB.value; diffB.value = t;
+      });
+    })();
+  </script>
+
+  <script src="motion.js" defer></script>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0f15baa037994c3eb1e41ef00f9eb697"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

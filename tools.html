@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小工具 · 范小皮的网站</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg">
+</head>
+
+<body>
+
+  <nav>
+    <a class="logo" href="index.html">范小皮</a>
+    <div>
+      <a href="tools.html">工具</a>
+      <a href="log.html">日志</a>
+      <a href="song-aihecheng.html">爱和城</a>
+      <a href="pipixia.html">皮皮虾</a>
+      <a href="games.html">游戏</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <span class="tag">Tools</span>
+    <h2>小工具</h2>
+    <p class="doc-line">全部在浏览器本地运行：不上传文件、不登录、不追踪。电脑和手机都能用。</p>
+
+    <section class="reveal" style="margin-top:40px">
+      <div class="grid">
+
+        <div class="project">
+          <span class="tag">图片</span>
+          <h3>图片压缩 / 转换</h3>
+          <p>批量改尺寸、调质量、WebP / JPEG / PNG 互转，压缩前后大小一目了然。</p>
+          <a class="detail-link" href="tool-image.html">打开工具 →</a>
+        </div>
+
+        <div class="project">
+          <span class="tag">文件</span>
+          <h3>文件哈希校验</h3>
+          <p>计算 MD5 / SHA-1 / SHA-256 / SHA-512，粘贴官方校验值自动对比，刷机必备。</p>
+          <a class="detail-link" href="tool-hash.html">打开工具 →</a>
+        </div>
+
+        <div class="project">
+          <span class="tag">网络</span>
+          <h3>子网 / IP 计算器</h3>
+          <p>输入 IP 和 CIDR，算出网络地址、广播地址、可用范围、主机数和二进制掩码。</p>
+          <a class="detail-link" href="tool-subnet.html">打开工具 →</a>
+        </div>
+
+        <div class="project">
+          <span class="tag">生成</span>
+          <h3>二维码生成器</h3>
+          <p>文本、网址、Wi-Fi 一键盘成二维码，支持 PNG / SVG 下载，本地生成。</p>
+          <a class="detail-link" href="tool-qr.html">打开工具 →</a>
+        </div>
+
+        <div class="project">
+          <span class="tag">开发</span>
+          <h3>开发者百宝箱</h3>
+          <p>JSON 格式化、Base64、URL 编解码、时间戳、正则测试、文本 Diff 都在这儿。</p>
+          <a class="detail-link" href="tool-dev.html">打开工具 →</a>
+        </div>
+
+        <div class="project">
+          <span class="tag">硬件</span>
+          <h3>小智唤醒词 Assets 生成器</h3>
+          <p>给 ESP32-S3 小智固件生成自定义唤醒词资源 assets.bin 的小工具。</p>
+          <a class="detail-link" href="tools/assets-generator/index.html">打开工具 →</a>
+        </div>
+
+        <div class="project">
+          <span class="tag">设计</span>
+          <h3>颜色 / 对比度</h3>
+          <p>HEX / RGB / HSL 互转、实时取色，顺便检查 WCAG 对比度是否达标。</p>
+          <a class="detail-link" href="tool-color.html">打开工具 →</a>
+        </div>
+
+        <div class="project">
+          <span class="tag">文本</span>
+          <h3>文本工具箱</h3>
+          <p>中英文字数统计、去重排序、大小写转换、去空行、复制结果。</p>
+          <a class="detail-link" href="tool-text.html">打开工具 →</a>
+        </div>
+
+        <div class="project">
+          <span class="tag">时间</span>
+          <h3>番茄钟 / 倒计时</h3>
+          <p>25 / 5 / 15 分钟预设加自定义时长，圆环进度、到点响铃、桌面通知。</p>
+          <a class="detail-link" href="tool-pomodoro.html">打开工具 →</a>
+        </div>
+
+        <div class="project">
+          <span class="tag">摄影</span>
+          <h3>EXIF 查看与清除</h3>
+          <p>查看照片的相机、快门、ISO、GPS 信息，一键清除元数据再下载。</p>
+          <a class="detail-link" href="tool-exif.html">打开工具 →</a>
+        </div>
+
+        <div class="project">
+          <span class="tag">链接</span>
+          <h3>URL 净化器</h3>
+          <p>去掉 utm_*、fbclid、gclid 等跟踪参数，复制一条干净的链接。</p>
+          <a class="detail-link" href="tool-urlclean.html">打开工具 →</a>
+        </div>
+
+        <div class="project">
+          <span class="tag">定时</span>
+          <h3>Cron 解析器</h3>
+          <p>把 5 段 cron 表达式翻译成中文，列出接下来几次执行时间。</p>
+          <a class="detail-link" href="tool-cron.html">打开工具 →</a>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="reveal" style="text-align:center; margin-top:40px">
+      <a class="btn btn-ghost" href="index.html">← 回首页</a>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> 范小皮 · 由树莓派 + GitHub Pages 驱动 🦐</p>
+    <p style="margin-top:4px">小工具全部本地运行，数据不会离开你的浏览器。</p>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+
+  <script src="motion.js" defer></script>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0f15baa037994c3eb1e41ef00f9eb697"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

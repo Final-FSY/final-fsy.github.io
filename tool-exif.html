@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EXIF 查看与清除 · 小工具 · 范小皮的网站</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tools.css">
+  <link rel="icon" href="favicon.svg">
+</head>
+
+<body>
+
+  <nav>
+    <a class="logo" href="index.html">范小皮</a>
+    <div>
+      <a href="tools.html">工具</a>
+      <a href="log.html">日志</a>
+      <a href="song-aihecheng.html">爱和城</a>
+      <a href="pipixia.html">皮皮虾</a>
+      <a href="games.html">游戏</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <span class="tag">工具 · 摄影</span>
+    <h2>EXIF 查看与清除</h2>
+    <p class="doc-line">查看照片里的相机、镜头、快门、ISO 和 GPS 信息，并一键清除元数据后重新下载。</p>
+
+    <section class="reveal" style="margin-top:36px">
+      <div class="card tool-card">
+        <div class="tool-app">
+          <div class="tool-drop" id="drop">
+            <strong>拖入一张照片，或点击选择</strong>
+            目前支持 JPEG 的 EXIF（手机拍的照片基本都可以）
+            <input type="file" id="file" accept="image/*">
+          </div>
+          <div class="tool-row" id="fileInfo" style="display:none">
+            <img id="preview" alt="" style="width:84px;height:64px;object-fit:cover;border-radius:12px;border:1px solid var(--border)">
+            <div class="tool-field grow">
+              <b id="fname" style="font-size:15px"></b>
+              <span class="tool-note" id="fmeta"></span>
+            </div>
+          </div>
+          <div class="tool-note" id="msg">选择一个文件开始</div>
+          <div class="tool-table exif-table" id="exif" style="display:none"></div>
+          <div class="tool-actions">
+            <button class="tool-btn" id="stripJpg" disabled>清除元数据并下载 JPG</button>
+            <button class="tool-btn secondary" id="stripPng" disabled>清除并下载 PNG</button>
+          </div>
+          <p class="tool-note">清除元数据 = 通过 Canvas 重新编码，EXIF（包括 GPS 位置、相机型号）不会保留在新文件里；图片会保持完整分辨率。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="reveal" style="text-align:center; margin-top:36px">
+      <a class="btn btn-ghost" href="tools.html">← 返回工具箱</a>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> 范小皮 · 由树莓派 + GitHub Pages 驱动 🦐</p>
+    <p style="margin-top:4px">小工具全部本地运行，数据不会离开你的浏览器。</p>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+  <script>
+    (function () {
+      var drop = document.getElementById("drop");
+      var fileInput = document.getElementById("file");
+      var msg = document.getElementById("msg");
+      var exifEl = document.getElementById("exif");
+      var fileInfo = document.getElementById("fileInfo");
+      var preview = document.getElementById("preview");
+      var fname = document.getElementById("fname");
+      var fmeta = document.getElementById("fmeta");
+      var stripJpg = document.getElementById("stripJpg");
+      var stripPng = document.getElementById("stripPng");
+      var curFile = null, curUrl = null, curImg = null;
+
+      function fmtSize(n) {
+        if (n < 1024) return n + " B";
+        if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
+        return (n / 1048576).toFixed(2) + " MB";
+      }
+      function readAscii(dv, off, len) {
+        var s = "";
+        for (var i = 0; i < len; i++) { var c = dv.getUint8(off + i); if (c === 0) break; s += String.fromCharCode(c); }
+        return s.trim();
+      }
+      function tiffValue(dv, off, tiff, type, count, valueOff) {
+        var sizes = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 };
+        var size = sizes[type] || 1;
+        var total = size * count;
+        var base = total > 4 ? tiff + valueOff : off + 8;
+        function num(o) {
+          if (type === 1) return dv.getUint8(o);
+          if (type === 3) return dv.getUint16(o, little);
+          if (type === 4) return dv.getUint32(o, little);
+          if (type === 9) return dv.getInt32(o, little);
+          return 0;
+        }
+        var little = dv.getUint16(tiff, false) === 0x4949;
+        if (type === 2) return readAscii(dv, base, count);
+        if (type === 5 || type === 10) {
+          var arr = [];
+          for (var i = 0; i < count; i++) {
+            var a = type === 5 ? dv.getUint32(base + i * 8, little) : dv.getInt32(base + i * 8, little);
+            var b = type === 5 ? dv.getUint32(base + i * 8 + 4, little) : dv.getInt32(base + i * 8 + 4, little);
+            arr.push(b ? a / b : 0);
+          }
+          return count === 1 ? arr[0] : arr;
+        }
+        if (count === 1) return num(base);
+        var out = [];
+        for (var j = 0; j < count; j++) out.push(num(base + j * size));
+        return out;
+      }
+      function readIFD(dv, off, tiff, tags) {
+        // little/big endian helper captured via closure argument? use dv + tiff; endianness read per call below
+        var little = dv.getUint16(tiff, false) === 0x4949;
+        var n = dv.getUint16(off, little);
+        for (var i = 0; i < n; i++) {
+          var e = off + 2 + i * 12;
+          if (e + 12 > dv.byteLength) break;
+          var tag = dv.getUint16(e, little);
+          var type = dv.getUint16(e + 2, little);
+          var count = dv.getUint32(e + 4, little);
+          var valueOff = dv.getUint32(e + 8, little);
+          if (tags[tag]) {
+            try { tags[tag].value = tiffValue(dv, e, tiff, type, count, valueOff); }
+            catch (err) {}
+          }
+        }
+      }
+      function parseExif(buf) {
+        var dv = new DataView(buf);
+        if (dv.byteLength < 4 || dv.getUint16(0) !== 0xFFD8) return null;
+        var off = 2;
+        while (off + 4 <= dv.byteLength) {
+          if (dv.getUint8(off) !== 0xFF) break;
+          var marker = dv.getUint8(off + 1);
+          if (marker === 0xD8 || marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7)) { off += 2; continue; }
+          if (marker === 0xD9) break;
+          var len = dv.getUint16(off + 2);
+          if (marker === 0xE1 && len >= 8) {
+            var ex = off + 4;
+            if (dv.getUint32(ex) === 0x45786966 && dv.getUint16(ex + 4) === 0) {
+              var tiff = ex + 6;
+              var little = dv.getUint16(tiff, false) === 0x4949;
+              if (dv.getUint16(tiff + 2, little) !== 42) return null;
+              var ifd0 = tiff + dv.getUint32(tiff + 4, little);
+              var tags = {};
+              [[0x010F,"Make"],[0x0110,"Model"],[0x0112,"Orientation"],[0x0132,"DateTime"],[0x8769,"ExifIFD"],[0x8825,"GPSIFD"],[0x9003,"DateTimeOriginal"],[0x829A,"ExposureTime"],[0x829D,"FNumber"],[0x8827,"ISO"],[0x920A,"FocalLength"],[0xA434,"LensModel"],[0x0001,"GPSLatRef"],[0x0002,"GPSLat"],[0x0003,"GPSLonRef"],[0x0004,"GPSLon"]].forEach(function (t) { tags[t[0]] = { name: t[1], value: null }; });
+              readIFD(dv, ifd0, tiff, tags);
+              if (tags[0x8769].value) readIFD(dv, tiff + tags[0x8769].value, tiff, tags);
+              if (tags[0x8825].value) readIFD(dv, tiff + tags[0x8825].value, tiff, tags);
+              var out = {};
+              Object.keys(tags).forEach(function (k) { if (tags[k].value !== null && tags[k].value !== undefined) out[tags[k].name] = tags[k].value; });
+              return out;
+            }
+          }
+          off += 2 + len;
+        }
+        return null;
+      }
+      function addRow(k, v) {
+        var d = document.createElement("div"); d.className = "tool-tr";
+        var s = document.createElement("span"); s.textContent = k;
+        var b = document.createElement("b"); b.textContent = v;
+        d.appendChild(s); d.appendChild(b); exifEl.appendChild(d);
+      }
+      function showExif(info, file) {
+        exifEl.innerHTML = "";
+        if (!info || !Object.keys(info).length) {
+          msg.className = "tool-note";
+          msg.textContent = "没有找到 EXIF 信息：可能不是 JPEG，或者已经被压缩/清除了。";
+          return;
+        }
+        var rows = [];
+        if (info.Make || info.Model) rows.push(["相机", [info.Make, info.Model].filter(Boolean).join(" ")]);
+        if (info.LensModel) rows.push(["镜头", info.LensModel]);
+        if (info.DateTimeOriginal || info.DateTime) rows.push(["拍摄时间", String(info.DateTimeOriginal || info.DateTime).replace(/^(\d{4}):(\d{2}):(\d{2})/, "$1-$2-$3")]);
+        if (info.ExposureTime) rows.push(["快门", info.ExposureTime < 1 ? "1/" + Math.round(1 / info.ExposureTime) + " s" : info.ExposureTime + " s"]);
+        if (info.FNumber) rows.push(["光圈", "f/" + Number(info.FNumber).toFixed(1)]);
+        if (info.ISO) rows.push(["ISO", String(info.ISO)]);
+        if (info.FocalLength) rows.push(["焦距", Number(info.FocalLength).toFixed(0) + " mm"]);
+        if (info.GPSLat && info.GPSLon) {
+          var lat = info.GPSLat, lon = info.GPSLon;
+          var la = Array.isArray(lat) ? lat[0] + lat[1] / 60 + lat[2] / 3600 : lat;
+          var lo = Array.isArray(lon) ? lon[0] + lon[1] / 60 + lon[2] / 3600 : lon;
+          if (info.GPSLatRef === "S") la = -la;
+          if (info.GPSLonRef === "W") lo = -lo;
+          rows.push(["GPS 位置", la.toFixed(6) + ", " + lo.toFixed(6)]);
+        }
+        rows.forEach(function (r) { addRow(r[0], r[1]); });
+        exifEl.style.display = "flex";
+        msg.className = "tool-ok"; msg.textContent = "找到 " + rows.length + " 项 EXIF 信息";
+      }
+      function handle(file) {
+        if (!file) return;
+        curFile = file;
+        if (curUrl) URL.revokeObjectURL(curUrl);
+        curUrl = URL.createObjectURL(file);
+        preview.src = curUrl;
+        fname.textContent = file.name;
+        fmeta.textContent = fmtSize(file.size) + " · " + file.type;
+        fileInfo.style.display = "flex";
+        exifEl.style.display = "none";
+        msg.className = "tool-note"; msg.textContent = "正在读取…";
+        stripJpg.disabled = true; stripPng.disabled = true;
+        var img = new Image();
+        img.onload = function () {
+          curImg = img;
+          fmeta.textContent = fmtSize(file.size) + " · " + img.naturalWidth + "×" + img.naturalHeight + " · " + file.type;
+          stripJpg.disabled = false; stripPng.disabled = false;
+          var reader = new FileReader();
+          reader.onload = function () {
+            var info = null;
+            try { info = parseExif(reader.result); } catch (e) { info = null; }
+            showExif(info, file);
+          };
+          reader.onerror = function () { msg.className = "tool-error"; msg.textContent = "读取文件失败"; };
+          reader.readAsArrayBuffer(file);
+        };
+        img.onerror = function () { curImg = null; msg.className = "tool-error"; msg.textContent = "浏览器无法解码这张图片"; };
+        img.src = curUrl;
+      }
+      function downloadBlob(blob, name) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+      }
+      function strip(type, ext) {
+        if (!curImg || !curFile) return;
+        var w = curImg.naturalWidth, h = curImg.naturalHeight;
+        var canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        var ctx = canvas.getContext("2d");
+        if (type === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); }
+        ctx.drawImage(curImg, 0, 0, w, h);
+        canvas.toBlob(function (blob) {
+          if (!blob) { msg.className = "tool-error"; msg.textContent = "导出失败"; return; }
+          var base = curFile.name.replace(/\.[^.]+$/, "");
+          downloadBlob(blob, base + "-clean." + ext);
+          msg.className = "tool-ok"; msg.textContent = "已下载 " + base + "-clean." + ext + "（元数据已清除）";
+        }, type, 0.92);
+      }
+      drop.addEventListener("click", function () { fileInput.click(); });
+      drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("dragover"); });
+      drop.addEventListener("dragleave", function () { drop.classList.remove("dragover"); });
+      drop.addEventListener("drop", function (e) { e.preventDefault(); drop.classList.remove("dragover"); if (e.dataTransfer.files[0]) handle(e.dataTransfer.files[0]); });
+      fileInput.addEventListener("change", function () { if (fileInput.files[0]) handle(fileInput.files[0]); fileInput.value = ""; });
+      stripJpg.addEventListener("click", function () { strip("image/jpeg", "jpg"); });
+      stripPng.addEventListener("click", function () { strip("image/png", "png"); });
+    })();
+  </script>
+
+  <script src="motion.js" defer></script>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0f15baa037994c3eb1e41ef00f9eb697"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

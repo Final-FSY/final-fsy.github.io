@@ -585,8 +585,8 @@ nav.nav-scrolled {
 .stats-section { margin-bottom: 100px; }
 .stats-strip {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
   padding: 8px 0 4px;
 }
 .site-stat { text-align: center; padding: 0 8px; }

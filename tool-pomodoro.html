@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>番茄钟 / 倒计时 · 小工具 · 范小皮的网站</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tools.css">
+  <link rel="icon" href="favicon.svg">
+</head>
+
+<body>
+
+  <nav>
+    <a class="logo" href="index.html">范小皮</a>
+    <div>
+      <a href="tools.html">工具</a>
+      <a href="log.html">日志</a>
+      <a href="song-aihecheng.html">爱和城</a>
+      <a href="pipixia.html">皮皮虾</a>
+      <a href="games.html">游戏</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <span class="tag">工具 · 时间</span>
+    <h2>番茄钟 / 倒计时</h2>
+    <p class="doc-line">25 / 5 / 15 分钟预设加自定义时长，圆环进度、到点响铃和桌面通知。</p>
+
+    <section class="reveal" style="margin-top:36px">
+      <div class="card tool-card">
+        <div class="tool-app timer-wrap">
+          <div class="timer-presets">
+            <button class="tool-btn quiet" data-min="25">专注 25</button>
+            <button class="tool-btn quiet" data-min="5">短休 5</button>
+            <button class="tool-btn quiet" data-min="15">长休 15</button>
+            <input class="tool-input" id="customMin" type="number" min="1" max="180" value="25" style="width:92px" aria-label="自定义分钟">
+            <span class="tool-note">分钟</span>
+          </div>
+
+          <div class="timer-ring">
+            <svg viewBox="0 0 300 300" aria-hidden="true">
+              <circle class="track" cx="150" cy="150" r="132"></circle>
+              <circle class="bar" id="bar" cx="150" cy="150" r="132"></circle>
+            </svg>
+            <div class="timer-time">
+              <b id="time">25:00</b>
+              <span id="state">准备开始</span>
+            </div>
+          </div>
+
+          <div class="tool-actions">
+            <button class="tool-btn" id="start">开始</button>
+            <button class="tool-btn secondary" id="reset">重置</button>
+          </div>
+          <p class="tool-note">到点会响铃并尝试发送系统通知；需要保持页面打开，切到别的标签页也会继续计时。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="reveal" style="text-align:center; margin-top:36px">
+      <a class="btn btn-ghost" href="tools.html">← 返回工具箱</a>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> 范小皮 · 由树莓派 + GitHub Pages 驱动 🦐</p>
+    <p style="margin-top:4px">小工具全部本地运行，数据不会离开你的浏览器。</p>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+  <script>
+    (function () {
+      var timeEl = document.getElementById("time");
+      var stateEl = document.getElementById("state");
+      var bar = document.getElementById("bar");
+      var startBtn = document.getElementById("start");
+      var resetBtn = document.getElementById("reset");
+      var custom = document.getElementById("customMin");
+      var C = 2 * Math.PI * 132;
+      bar.style.strokeDasharray = C;
+      bar.style.strokeDashoffset = 0;
+
+      var total = 25 * 60;
+      var remaining = total;
+      var running = false;
+      var endAt = 0;
+      var timer = null;
+
+      function paint() {
+        var s = Math.max(0, Math.ceil(remaining));
+        var mm = String(Math.floor(s / 60)).padStart(2, "0");
+        var ss = String(s % 60).padStart(2, "0");
+        timeEl.textContent = mm + ":" + ss;
+        bar.style.strokeDashoffset = C * (1 - (total ? remaining / total : 0));
+        document.title = (running ? mm + ":" + ss + " · " : "") + "番茄钟 · 小工具 · 范小皮的网站";
+      }
+      function stop() {
+        running = false;
+        clearInterval(timer); timer = null;
+        startBtn.textContent = "继续";
+      }
+      function finish() {
+        running = false; clearInterval(timer); timer = null; remaining = 0;
+        stateEl.textContent = "时间到！";
+        startBtn.textContent = "再来一轮";
+        bar.style.stroke = "#248a3d";
+        paint();
+        beep();
+        if ("Notification" in window && Notification.permission === "granted") {
+          try { new Notification("番茄钟", { body: "时间到啦，起来活动一下。" }); } catch (e) {}
+        }
+      }
+      function beep() {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          var ac = new AC();
+          [0, 0.28, 0.56].forEach(function (t, i) {
+            var o = ac.createOscillator(), g = ac.createGain();
+            o.type = "sine"; o.frequency.value = i === 2 ? 1046 : 880;
+            g.gain.setValueAtTime(0.0001, ac.currentTime + t);
+            g.gain.exponentialRampToValueAtTime(0.25, ac.currentTime + t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + t + 0.22);
+            o.connect(g); g.connect(ac.destination);
+            o.start(ac.currentTime + t); o.stop(ac.currentTime + t + 0.24);
+          });
+        } catch (e) {}
+      }
+      function setTotal(min) {
+        var m = Math.max(1, Math.min(180, parseInt(min, 10) || 25));
+        custom.value = m;
+        total = m * 60; remaining = total; running = false; clearInterval(timer); timer = null;
+        stateEl.textContent = "准备开始"; startBtn.textContent = "开始"; bar.style.stroke = "var(--accent)";
+        paint();
+      }
+      function tick() {
+        remaining = Math.max(0, (endAt - Date.now()) / 1000);
+        if (remaining <= 0) { finish(); return; }
+        paint();
+      }
+      startBtn.addEventListener("click", function () {
+        if (running) {
+          remaining = Math.max(0, (endAt - Date.now()) / 1000);
+          stop(); stateEl.textContent = "已暂停"; paint(); return;
+        }
+        if (remaining <= 0) { remaining = total; bar.style.stroke = "var(--accent)"; }
+        if ("Notification" in window && Notification.permission === "default") {
+          try { Notification.requestPermission(); } catch (e) {}
+        }
+        running = true; endAt = Date.now() + remaining * 1000;
+        stateEl.textContent = "计时中"; startBtn.textContent = "暂停";
+        clearInterval(timer); timer = setInterval(tick, 250); paint();
+      });
+      resetBtn.addEventListener("click", function () { setTotal(custom.value); document.title = "番茄钟 · 小工具 · 范小皮的网站"; });
+      document.querySelectorAll("[data-min]").forEach(function (b) {
+        b.addEventListener("click", function () { setTotal(b.getAttribute("data-min")); });
+      });
+      custom.addEventListener("change", function () { setTotal(custom.value); });
+      setTotal(25);
+    })();
+  </script>
+
+  <script src="motion.js" defer></script>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0f15baa037994c3eb1e41ef00f9eb697"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

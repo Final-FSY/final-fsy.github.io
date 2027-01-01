@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URL 净化器 · 小工具 · 范小皮的网站</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tools.css">
+  <link rel="icon" href="favicon.svg">
+</head>
+
+<body>
+
+  <nav>
+    <a class="logo" href="index.html">范小皮</a>
+    <div>
+      <a href="tools.html">工具</a>
+      <a href="log.html">日志</a>
+      <a href="song-aihecheng.html">爱和城</a>
+      <a href="pipixia.html">皮皮虾</a>
+      <a href="games.html">游戏</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <span class="tag">工具 · 链接</span>
+    <h2>URL 净化器</h2>
+    <p class="doc-line">去掉链接里的 utm_*、fbclid、gclid 等跟踪参数，复制一条干净的链接。</p>
+
+    <section class="reveal" style="margin-top:36px">
+      <div class="card tool-card">
+        <div class="tool-app">
+          <div class="tool-field">
+            <label for="urlIn">带参数的链接</label>
+            <textarea class="tool-textarea short" id="urlIn" spellcheck="false" placeholder="https://example.com/page?utm_source=wechat&id=123&fbclid=abc"></textarea>
+          </div>
+          <div class="tool-actions">
+            <button class="tool-btn" id="clean">净化链接</button>
+            <button class="tool-btn secondary" id="copy">复制结果</button>
+            <button class="tool-btn quiet" id="clear">清空</button>
+          </div>
+          <div class="tool-field">
+            <label for="urlOut">干净的链接</label>
+            <textarea class="tool-textarea short" id="urlOut" spellcheck="false" readonly></textarea>
+          </div>
+          <div class="tool-note" id="msg">去掉 utm_*、fbclid、gclid 等跟踪参数；其他参数原样保留。</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="reveal" style="text-align:center; margin-top:36px">
+      <a class="btn btn-ghost" href="tools.html">← 返回工具箱</a>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> 范小皮 · 由树莓派 + GitHub Pages 驱动 🦐</p>
+    <p style="margin-top:4px">小工具全部本地运行，数据不会离开你的浏览器。</p>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+  <script>
+    (function () {
+      var inp = document.getElementById("urlIn"), out = document.getElementById("urlOut"), msg = document.getElementById("msg");
+      var copyBtn = document.getElementById("copy"), clearBtn = document.getElementById("clear");
+      var REMOVE = ["fbclid","gclid","dclid","msclkid","twclid","yclid","mc_cid","mc_eid","igshid","_hsenc","_hsmi","vero_id","wickedid","oly_anon_id","oly_enc_id","rb_clickid","s_cid","mkt_tok"];
+      function clean() {
+        var raw = inp.value.trim();
+        if (!raw) { out.value = ""; msg.className = "tool-note"; msg.textContent = "粘贴一条链接开始"; return; }
+        var candidate = raw;
+        if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(candidate)) candidate = "https://" + candidate;
+        var u;
+        try { u = new URL(candidate); }
+        catch (e) { msg.className = "tool-error"; msg.textContent = "链接格式不对，检查一下"; out.value = ""; return; }
+        var removed = [];
+        var keys = Array.from(u.searchParams.keys());
+        keys.forEach(function (k) {
+          if (/^utm_/i.test(k) || REMOVE.indexOf(k.toLowerCase()) !== -1) {
+            removed.push(k);
+            u.searchParams.delete(k);
+          }
+        });
+        var result = u.toString();
+        out.value = result;
+        if (removed.length) {
+          msg.className = "tool-ok";
+          msg.textContent = "已移除 " + removed.length + " 个跟踪参数：" + Array.from(new Set(removed)).join("、");
+        } else {
+          msg.className = "tool-note";
+          msg.textContent = "没有发现常见的跟踪参数，链接保持原样。";
+        }
+      }
+      document.getElementById("clean").addEventListener("click", clean);
+      inp.addEventListener("input", clean);
+      copyBtn.addEventListener("click", function () {
+        if (!out.value) return;
+        navigator.clipboard.writeText(out.value).then(function () {
+          copyBtn.textContent = "已复制";
+          setTimeout(function () { copyBtn.textContent = "复制结果"; }, 1200);
+        });
+      });
+      clearBtn.addEventListener("click", function () { inp.value = ""; out.value = ""; msg.className = "tool-note"; msg.textContent = "粘贴一条链接开始"; });
+    })();
+  </script>
+
+  <script src="motion.js" defer></script>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0f15baa037994c3eb1e41ef00f9eb697"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

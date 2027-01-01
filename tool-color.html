@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>颜色 / 对比度 · 小工具 · 范小皮的网站</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tools.css">
+  <link rel="icon" href="favicon.svg">
+</head>
+
+<body>
+
+  <nav>
+    <a class="logo" href="index.html">范小皮</a>
+    <div>
+      <a href="tools.html">工具</a>
+      <a href="log.html">日志</a>
+      <a href="song-aihecheng.html">爱和城</a>
+      <a href="pipixia.html">皮皮虾</a>
+      <a href="games.html">游戏</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <span class="tag">工具 · 设计</span>
+    <h2>颜色 / 对比度</h2>
+    <p class="doc-line">HEX / RGB / HSL 互转，实时取色，并检查文字与背景的 WCAG 对比度。</p>
+
+    <section class="reveal" style="margin-top:36px">
+      <div class="card tool-card">
+        <div class="tool-app">
+          <div class="color-swatch" id="swatch"></div>
+          <div class="color-input-row">
+            <input class="color-picker" type="color" id="colorPick" value="#0071e3" aria-label="选择颜色">
+            <input class="tool-input" id="colorHex" type="text" value="#0071e3" spellcheck="false" style="max-width:180px">
+            <button class="tool-btn secondary" id="copyColor">复制 HEX</button>
+          </div>
+          <div class="tool-info-grid" id="colorInfo"></div>
+
+          <div style="height:1px;background:var(--border);margin:6px 0"></div>
+
+          <h3 style="font-size:22px;font-weight:600;letter-spacing:-0.02em">文字 / 背景对比度</h3>
+          <div class="tool-grid">
+            <div class="tool-field">
+              <label for="fgPick">文字颜色</label>
+              <div class="color-input-row">
+                <input class="color-picker" type="color" id="fgPick" value="#1d1d1f" aria-label="文字颜色">
+                <input class="tool-input" id="fgHex" type="text" value="#1d1d1f" spellcheck="false">
+              </div>
+            </div>
+            <div class="tool-field">
+              <label for="bgPick">背景颜色</label>
+              <div class="color-input-row">
+                <input class="color-picker" type="color" id="bgPick" value="#f5f5f7" aria-label="背景颜色">
+                <input class="tool-input" id="bgHex" type="text" value="#f5f5f7" spellcheck="false">
+              </div>
+            </div>
+          </div>
+          <div class="contrast-preview" id="preview">
+            <strong>范小皮的网站</strong>
+            <span>普通文字示例 17px · 大号文字示例 28px</span>
+          </div>
+          <div class="tool-row between">
+            <div>
+              <span class="tool-label">对比度</span>
+              <div class="contrast-ratio" id="ratio">—</div>
+            </div>
+            <div class="pass-badges" id="badges"></div>
+          </div>
+          <p class="tool-note">WCAG 标准：普通文字 ≥ 4.5:1（AA）、≥ 7:1（AAA）；大号文字（≥18pt 或 14pt 加粗）≥ 3:1（AA）、≥ 4.5:1（AAA）。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="reveal" style="text-align:center; margin-top:36px">
+      <a class="btn btn-ghost" href="tools.html">← 返回工具箱</a>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> 范小皮 · 由树莓派 + GitHub Pages 驱动 🦐</p>
+    <p style="margin-top:4px">小工具全部本地运行，数据不会离开你的浏览器。</p>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+  <script>
+    (function () {
+      function normHex(s) {
+        s = s.trim().replace(/^#/, "");
+        if (/^[0-9a-fA-F]{3}$/.test(s)) s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2];
+        return /^[0-9a-fA-F]{6}$/.test(s) ? "#" + s.toLowerCase() : null;
+      }
+      function hexToRgb(h) {
+        h = h.replace("#", "");
+        return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+      }
+      function rgbToHsl(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        var max = Math.max(r, g, b), min = Math.min(r, g, b), h = 0, s = 0, l = (max + min) / 2;
+        if (max !== min) {
+          var d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+          else if (max === g) h = (b - r) / d + 2;
+          else h = (r - g) / d + 4;
+          h /= 6;
+        }
+        return [Math.round(h * 360), Math.round(s * 100), Math.round(l * 100)];
+      }
+      function lum(h) {
+        var c = hexToRgb(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+      }
+      function ratio(a, b) {
+        var l1 = lum(a), l2 = lum(b);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      }
+
+      var swatch = document.getElementById("swatch"), pick = document.getElementById("colorPick"), hex = document.getElementById("colorHex"), info = document.getElementById("colorInfo");
+      function updateColor(from) {
+        var h = normHex(from === "pick" ? pick.value : hex.value);
+        if (!h) return;
+        pick.value = h; hex.value = h; swatch.style.backgroundColor = h;
+        var rgb = hexToRgb(h), hsl = rgbToHsl(rgb[0], rgb[1], rgb[2]);
+        info.innerHTML = "";
+        [["HEX", h.toUpperCase()], ["RGB", "rgb(" + rgb.join(", ") + ")"], ["HSL", "hsl(" + hsl[0] + ", " + hsl[1] + "%, " + hsl[2] + "%)"]].forEach(function (pair) {
+          var d = document.createElement("div"); d.className = "tool-info";
+          var s = document.createElement("span"); s.textContent = pair[0];
+          var b = document.createElement("b"); b.textContent = pair[1];
+          d.appendChild(s); d.appendChild(b); info.appendChild(d);
+        });
+      }
+      pick.addEventListener("input", function () { updateColor("pick"); });
+      hex.addEventListener("input", function () { if (normHex(hex.value)) updateColor("hex"); });
+      document.getElementById("copyColor").addEventListener("click", function (e) {
+        navigator.clipboard.writeText(hex.value).then(function () { e.currentTarget.textContent = "已复制"; setTimeout(function () { e.currentTarget.textContent = "复制 HEX"; }, 1200); });
+      });
+
+      var fgPick = document.getElementById("fgPick"), fgHex = document.getElementById("fgHex"), bgPick = document.getElementById("bgPick"), bgHex = document.getElementById("bgHex");
+      var preview = document.getElementById("preview"), ratioEl = document.getElementById("ratio"), badges = document.getElementById("badges");
+      function updateContrast() {
+        var fg = normHex(fgHex.value), bg = normHex(bgHex.value);
+        if (!fg || !bg) return;
+        fgPick.value = fg; bgPick.value = bg;
+        preview.style.color = fg; preview.style.backgroundColor = bg;
+        var r = ratio(fg, bg);
+        ratioEl.textContent = r.toFixed(2) + ":1";
+        badges.innerHTML = "";
+        [["AA 普通", 4.5], ["AAA 普通", 7], ["AA 大号", 3], ["AAA 大号", 4.5]].forEach(function (item) {
+          var b = document.createElement("span");
+          b.className = "pass-badge " + (r >= item[1] ? "pass" : "fail");
+          b.textContent = item[0] + (r >= item[1] ? " ✓" : " ✗");
+          badges.appendChild(b);
+        });
+      }
+      fgPick.addEventListener("input", function () { fgHex.value = fgPick.value; updateContrast(); });
+      bgPick.addEventListener("input", function () { bgHex.value = bgPick.value; updateContrast(); });
+      fgHex.addEventListener("input", updateContrast);
+      bgHex.addEventListener("input", updateContrast);
+
+      updateColor("hex");
+      updateContrast();
+    })();
+  </script>
+
+  <script src="motion.js" defer></script>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0f15baa037994c3eb1e41ef00f9eb697"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

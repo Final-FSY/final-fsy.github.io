@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>二维码生成器 · 小工具 · 范小皮的网站</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tools.css">
+  <link rel="icon" href="favicon.svg">
+</head>
+
+<body>
+
+  <nav>
+    <a class="logo" href="index.html">范小皮</a>
+    <div>
+      <a href="tools.html">工具</a>
+      <a href="log.html">日志</a>
+      <a href="song-aihecheng.html">爱和城</a>
+      <a href="pipixia.html">皮皮虾</a>
+      <a href="games.html">游戏</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <span class="tag">工具 · 生成</span>
+    <h2>二维码生成器</h2>
+    <p class="doc-line">把文本、网址或 Wi-Fi 配置生成二维码，支持下载 PNG / SVG。全部在本地生成。</p>
+
+    <section class="reveal" style="margin-top:36px">
+      <div class="card tool-card">
+        <div class="tool-app">
+          <div class="tool-tabs" id="qrTabs">
+            <button class="tool-tab active" data-mode="text">文本 / 网址</button>
+            <button class="tool-tab" data-mode="wifi">Wi-Fi</button>
+          </div>
+
+          <div class="qr-layout">
+            <div class="tool-app">
+              <div class="tool-pane active" id="pane-text">
+                <div class="tool-field">
+                  <label for="qrText">内容</label>
+                  <textarea class="tool-textarea short" id="qrText" placeholder="输入网址或任意文字">https://final-fsy.github.io/</textarea>
+                </div>
+              </div>
+              <div class="tool-pane" id="pane-wifi">
+                <div class="tool-grid">
+                  <div class="tool-field">
+                    <label for="ssid">Wi-Fi 名称（SSID）</label>
+                    <input class="tool-input" id="ssid" type="text" placeholder="MyWiFi" spellcheck="false">
+                  </div>
+                  <div class="tool-field">
+                    <label for="wifiPass">密码</label>
+                    <input class="tool-input" id="wifiPass" type="text" placeholder="密码" spellcheck="false">
+                  </div>
+                </div>
+                <div class="tool-grid">
+                  <div class="tool-field">
+                    <label for="wifiSec">加密方式</label>
+                    <select class="tool-select" id="wifiSec">
+                      <option value="WPA">WPA / WPA2 / WPA3</option>
+                      <option value="WEP">WEP</option>
+                      <option value="nopass">无密码</option>
+                    </select>
+                  </div>
+                  <div class="tool-field">
+                    <label>选项</label>
+                    <label class="tool-note" style="display:flex;align-items:center;gap:8px;padding:11px 0;color:var(--text)">
+                      <input type="checkbox" id="wifiHidden"> 隐藏网络
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="tool-actions">
+                <button class="tool-btn" id="dlPng">下载 PNG</button>
+                <button class="tool-btn secondary" id="dlSvg">下载 SVG</button>
+              </div>
+              <p class="tool-note" id="qrNote">输入内容后自动生成，二维码只在本机计算。</p>
+            </div>
+
+            <div class="qr-box">
+              <canvas id="qrCanvas" width="320" height="320" aria-label="二维码预览"></canvas>
+              <span class="tool-note">扫码即可打开 / 连接</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="reveal" style="text-align:center; margin-top:36px">
+      <a class="btn btn-ghost" href="tools.html">← 返回工具箱</a>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> 范小皮 · 由树莓派 + GitHub Pages 驱动 🦐</p>
+    <p style="margin-top:4px">小工具全部本地运行，数据不会离开你的浏览器。</p>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+  <script src="tools/vendor/qrcode.js"></script>
+  <script src="tools/vendor/qrcode_UTF8.js"></script>
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll("#qrTabs .tool-tab");
+      var paneText = document.getElementById("pane-text");
+      var paneWifi = document.getElementById("pane-wifi");
+      var txt = document.getElementById("qrText");
+      var ssid = document.getElementById("ssid");
+      var pass = document.getElementById("wifiPass");
+      var sec = document.getElementById("wifiSec");
+      var hidden = document.getElementById("wifiHidden");
+      var canvas = document.getElementById("qrCanvas");
+      var note = document.getElementById("qrNote");
+      var mode = "text";
+      var current = null;
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          tabs.forEach(function (t) { t.classList.remove("active"); });
+          tab.classList.add("active");
+          mode = tab.getAttribute("data-mode");
+          paneText.classList.toggle("active", mode === "text");
+          paneWifi.classList.toggle("active", mode === "wifi");
+          render();
+        });
+      });
+
+      function escWifi(s) { return String(s).replace(/[\\;,:\"]/g, function (c) { return "\\" + c; }); }
+      function getPayload() {
+        if (mode === "text") return txt.value;
+        if (!ssid.value) return "";
+        var s = "WIFI:T:" + sec.value + ";S:" + escWifi(ssid.value) + ";";
+        if (sec.value !== "nopass") s += "P:" + escWifi(pass.value) + ";";
+        if (hidden.checked) s += "H:true;";
+        return s + ";";
+      }
+
+      function buildSvg(qr, margin) {
+        var n = qr.getModuleCount();
+        var size = n + margin * 2;
+        var path = "";
+        for (var r = 0; r < n; r++) {
+          for (var c = 0; c < n; c++) {
+            if (qr.isDark(r, c)) path += "M" + (c + margin) + " " + (r + margin) + "h1v1h-1z";
+          }
+        }
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + size + ' ' + size + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="' + path + '" fill="#000"/></svg>';
+      }
+
+      function render() {
+        var data = getPayload();
+        if (!data) {
+          note.className = "tool-note";
+          note.textContent = mode === "wifi" ? "先填一下 Wi-Fi 名称" : "输入内容后自动生成二维码";
+          current = null;
+          var ctx0 = canvas.getContext("2d");
+          ctx0.clearRect(0, 0, canvas.width, canvas.height);
+          return;
+        }
+        try {
+          var qr = qrcode(0, "M");
+          qr.addData(data);
+          qr.make();
+          var n = qr.getModuleCount();
+          var margin = 4, cell = 10;
+          var size = (n + margin * 2) * cell;
+          canvas.width = size; canvas.height = size;
+          var ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, size, size);
+          ctx.fillStyle = "#000";
+          for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+            if (qr.isDark(r, c)) ctx.fillRect((c + margin) * cell, (r + margin) * cell, cell, cell);
+          }
+          current = { qr: qr, text: data };
+          note.className = "tool-note";
+          note.textContent = mode === "wifi" ? "已生成 Wi-Fi 二维码（" + n + "×" + n + " 模块）" : "已生成（" + data.length + " 个字符，" + n + "×" + n + " 模块）";
+        } catch (err) {
+          note.className = "tool-error";
+          note.textContent = "生成失败：" + (err && err.message ? err.message : "内容可能太长");
+          current = null;
+        }
+      }
+
+      function download(blob, name) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 600);
+      }
+
+      document.getElementById("dlPng").addEventListener("click", function () {
+        if (!current) return;
+        canvas.toBlob(function (blob) { if (blob) download(blob, "qrcode.png"); }, "image/png");
+      });
+      document.getElementById("dlSvg").addEventListener("click", function () {
+        if (!current) return;
+        var svg = buildSvg(current.qr, 4);
+        download(new Blob([svg], { type: "image/svg+xml" }), "qrcode.svg");
+      });
+
+      [txt, ssid, pass, sec, hidden].forEach(function (el) {
+        el.addEventListener("input", render);
+        el.addEventListener("change", render);
+      });
+      render();
+    })();
+  </script>
+
+  <script src="motion.js" defer></script>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0f15baa037994c3eb1e41ef00f9eb697"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

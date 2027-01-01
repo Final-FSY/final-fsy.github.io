@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图片压缩 / 转换 · 小工具 · 范小皮的网站</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tools.css">
+  <link rel="icon" href="favicon.svg">
+</head>
+
+<body>
+
+  <nav>
+    <a class="logo" href="index.html">范小皮</a>
+    <div>
+      <a href="tools.html">工具</a>
+      <a href="log.html">日志</a>
+      <a href="song-aihecheng.html">爱和城</a>
+      <a href="pipixia.html">皮皮虾</a>
+      <a href="games.html">游戏</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <span class="tag">工具 · 图片</span>
+    <h2>图片压缩 / 转换</h2>
+    <p class="doc-line">批量改尺寸、调质量、WebP / JPEG / PNG 互转。所有处理都在本地完成。</p>
+
+    <section class="reveal" style="margin-top:36px">
+      <div class="card tool-card">
+        <div class="tool-app">
+          <div class="tool-drop" id="drop">
+            <strong>拖入图片，或点击选择</strong>
+            支持 JPG / PNG / WebP，可一次选多张
+            <input type="file" id="file" accept="image/*" multiple>
+          </div>
+
+          <div class="tool-grid three">
+            <div class="tool-field">
+              <label for="maxw">最大宽度</label>
+              <select class="tool-select" id="maxw">
+                <option value="1920">1920 px</option>
+                <option value="1600" selected>1600 px</option>
+                <option value="1280">1280 px</option>
+                <option value="960">960 px</option>
+                <option value="640">640 px</option>
+                <option value="0">保持原始尺寸</option>
+              </select>
+            </div>
+            <div class="tool-field">
+              <label for="fmt">输出格式</label>
+              <select class="tool-select" id="fmt">
+                <option value="image/webp" selected>WebP</option>
+                <option value="image/jpeg">JPEG</option>
+                <option value="image/png">PNG</option>
+              </select>
+            </div>
+            <div class="tool-field">
+              <label for="q">质量 <span id="qv">82%</span></label>
+              <input class="tool-input" id="q" type="range" min="40" max="95" value="82" step="1">
+            </div>
+          </div>
+
+          <div class="tool-actions">
+            <button class="tool-btn" id="run">压缩并生成</button>
+            <button class="tool-btn secondary" id="clear">清空列表</button>
+            <span class="tool-note" id="summary">还没有选择图片</span>
+          </div>
+
+          <div class="img-results" id="results"></div>
+          <p class="tool-note">所有处理都在本地完成，图片不会上传。PNG 输出无损、质量滑块不生效；JPEG 会把透明背景填成白色。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="reveal" style="text-align:center; margin-top:36px">
+      <a class="btn btn-ghost" href="tools.html">← 返回工具箱</a>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> 范小皮 · 由树莓派 + GitHub Pages 驱动 🦐</p>
+    <p style="margin-top:4px">小工具全部本地运行，数据不会离开你的浏览器。</p>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+  <script>
+    (function () {
+      var drop = document.getElementById("drop");
+      var fileInput = document.getElementById("file");
+      var maxwEl = document.getElementById("maxw");
+      var fmtEl = document.getElementById("fmt");
+      var qEl = document.getElementById("q");
+      var qvEl = document.getElementById("qv");
+      var runBtn = document.getElementById("run");
+      var clearBtn = document.getElementById("clear");
+      var resultsEl = document.getElementById("results");
+      var summaryEl = document.getElementById("summary");
+      var files = [];
+      var urls = [];
+
+      function fmtSize(n) {
+        if (n < 1024) return n + " B";
+        if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
+        return (n / 1048576).toFixed(2) + " MB";
+      }
+
+      function baseName(name) {
+        return name.replace(/\.[^.]+$/, "").replace(/[\\/:*?"<>|]/g, "_");
+      }
+
+      function loadBitmap(file) {
+        if (window.createImageBitmap) {
+          try {
+            return createImageBitmap(file, { imageOrientation: "from-image" }).catch(function () {
+              return createImageBitmap(file);
+            });
+          } catch (e) {}
+        }
+        return new Promise(function (resolve, reject) {
+          var img = new Image();
+          var url = URL.createObjectURL(file);
+          img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+          img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("无法读取图片")); };
+          img.src = url;
+        });
+      }
+
+      function encodeCanvas(canvas, mime, q) {
+        return new Promise(function (resolve, reject) {
+          canvas.toBlob(function (blob) {
+            if (blob) resolve(blob); else reject(new Error("此浏览器不支持导出该格式"));
+          }, mime, q);
+        });
+      }
+
+      qEl.addEventListener("input", function () { qvEl.textContent = qEl.value + "%"; });
+
+      drop.addEventListener("click", function () { fileInput.click(); });
+      drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("dragover"); });
+      drop.addEventListener("dragleave", function () { drop.classList.remove("dragover"); });
+      drop.addEventListener("drop", function (e) {
+        e.preventDefault();
+        drop.classList.remove("dragover");
+        setFiles(Array.prototype.slice.call(e.dataTransfer.files).filter(function (f) { return f.type.indexOf("image/") === 0; }));
+      });
+      fileInput.addEventListener("change", function () {
+        setFiles(Array.prototype.slice.call(fileInput.files));
+        fileInput.value = "";
+      });
+
+      function setFiles(list) {
+        files = list;
+        summaryEl.textContent = files.length ? "已选择 " + files.length + " 张图片，点「压缩并生成」" : "还没有选择图片";
+      }
+
+      clearBtn.addEventListener("click", function () {
+        files = [];
+        urls.forEach(function (u) { URL.revokeObjectURL(u); });
+        urls = [];
+        resultsEl.innerHTML = "";
+        summaryEl.textContent = "还没有选择图片";
+        runBtn.disabled = false;
+        runBtn.textContent = "压缩并生成";
+      });
+
+      runBtn.addEventListener("click", async function () {
+        if (!files.length) { summaryEl.textContent = "先选几张图片吧"; return; }
+        runBtn.disabled = true;
+        runBtn.textContent = "处理中…";
+        resultsEl.innerHTML = "";
+        urls.forEach(function (u) { URL.revokeObjectURL(u); });
+        urls = [];
+        var maxw = parseInt(maxwEl.value, 10) || 0;
+        var mime = fmtEl.value;
+        var ext = mime === "image/webp" ? "webp" : (mime === "image/png" ? "png" : "jpg");
+        var q = parseInt(qEl.value, 10) / 100;
+        var totalIn = 0, totalOut = 0, ok = 0, failed = 0;
+
+        for (var i = 0; i < files.length; i++) {
+          var f = files[i];
+          try {
+            var bmp = await loadBitmap(f);
+            var ow = bmp.width, oh = bmp.height;
+            var w = ow, h = oh;
+            if (maxw > 0 && ow > maxw) { w = maxw; h = Math.round(oh * maxw / ow); }
+            var canvas = document.createElement("canvas");
+            canvas.width = w; canvas.height = h;
+            var ctx = canvas.getContext("2d");
+            if (mime === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); }
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(bmp, 0, 0, w, h);
+            if (bmp.close) bmp.close();
+            var blob = await encodeCanvas(canvas, mime, q);
+            totalIn += f.size; totalOut += blob.size; ok++;
+            var url = URL.createObjectURL(blob);
+            urls.push(url);
+            var item = document.createElement("div");
+            item.className = "img-item";
+            var img = document.createElement("img");
+            img.src = url; img.alt = "";
+            var meta = document.createElement("div");
+            meta.className = "meta";
+            var pct = Math.round((1 - blob.size / f.size) * 100);
+            var saveText = pct >= 0 ? "省 " + pct + "%" : "大 " + Math.abs(pct) + "%";
+            var saveColor = pct >= 0 ? "#248a3d" : "#d70015";
+            meta.innerHTML = "<b></b><span></span>";
+            meta.querySelector("b").textContent = f.name;
+            meta.querySelector("span").innerHTML = ow + "×" + oh + " → " + w + "×" + h + " · " + fmtSize(f.size) + " → " + fmtSize(blob.size) + ' · <em style="color:' + saveColor + ';font-style:normal;font-weight:600">' + saveText + '</em>';
+            var a = document.createElement("a");
+            a.className = "tool-btn secondary";
+            a.download = baseName(f.name) + "-" + w + "." + ext;
+            a.href = url;
+            a.textContent = "下载";
+            item.appendChild(img); item.appendChild(meta); item.appendChild(a);
+            resultsEl.appendChild(item);
+          } catch (err) {
+            failed++;
+            var bad = document.createElement("div");
+            bad.className = "tool-error";
+            bad.textContent = f.name + " 处理失败：" + (err && err.message ? err.message : "未知错误");
+            resultsEl.appendChild(bad);
+          }
+        }
+        var pctAll = totalIn ? Math.round((1 - totalOut / totalIn) * 100) : 0;
+        var allText = totalOut <= totalIn ? "省 " + pctAll + "%" : "大了 " + Math.abs(pctAll) + "%";
+        summaryEl.textContent = "完成 " + ok + " 张" + (failed ? "，失败 " + failed + " 张" : "") + " · 合计 " + fmtSize(totalIn) + " → " + fmtSize(totalOut) + "（" + allText + "）";
+        runBtn.disabled = false;
+        runBtn.textContent = "压缩并生成";
+      });
+    })();
+  </script>
+
+  <script src="motion.js" defer></script>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0f15baa037994c3eb1e41ef00f9eb697"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
