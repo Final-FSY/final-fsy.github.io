@@ -413,3 +413,162 @@ footer a { color: var(--muted); text-decoration: underline; }
   .project-img { border-radius: 22px; margin-bottom: 26px; }
   footer { padding: 20px 18px; }
 }
+
+
+/* ============================================================
+   动效系统（Apple 风格：克制、顺滑、有层次）
+   ============================================================ */
+
+/* 页面级淡入 */
+body {
+  animation: pageFade 0.7s ease;
+}
+@keyframes pageFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* 导航滚动状态 */
+nav {
+  transition: background-color 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+}
+nav.nav-scrolled {
+  background: rgba(251, 251, 253, 0.92);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  border-bottom-color: rgba(0, 0, 0, 0.06);
+}
+
+/* 首屏：光晕 + 分层入场 */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  animation: none;
+}
+.hero > * { position: relative; z-index: 1; }
+
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.55;
+}
+.hero::before {
+  width: min(48vw, 520px);
+  top: 6%;
+  left: 8%;
+  background: radial-gradient(circle at 35% 35%, rgba(166, 214, 255, 0.55), rgba(166, 214, 255, 0) 70%);
+  translate: calc(var(--hero-x, 0) * 26px) calc(var(--hero-y, 0) * 18px);
+  animation: orbFloat 14s ease-in-out infinite alternate;
+}
+.hero::after {
+  width: min(54vw, 600px);
+  right: 4%;
+  bottom: -8%;
+  background: radial-gradient(circle at 60% 40%, rgba(211, 196, 255, 0.5), rgba(211, 196, 255, 0) 70%);
+  translate: calc(var(--hero-x, 0) * -22px) calc(var(--hero-y, 0) * -16px);
+  animation: orbFloat 18s ease-in-out -8s infinite alternate-reverse;
+}
+@keyframes orbFloat {
+  from { scale: 0.94; opacity: 0.35; }
+  to   { scale: 1.12; opacity: 0.75; }
+}
+
+.hero .badge { animation: heroIn 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.05s backwards; }
+.hero h1 { animation: heroTitle 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.16s backwards; }
+.hero .sub { animation: heroIn 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.32s backwards; }
+.hero-btns { animation: heroIn 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.46s backwards; }
+
+@keyframes heroIn {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes heroTitle {
+  from { opacity: 0; transform: translateY(18px) scale(1.035); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* 滚动入场：由 motion.js 给元素加 .motion-item / .in-view */
+.motion-ready .motion-item { opacity: 0; }
+.motion-ready .motion-item.in-view {
+  opacity: 1;
+  animation: itemIn 0.95s cubic-bezier(0.16, 1, 0.3, 1) var(--motion-delay, 0ms) backwards;
+}
+@keyframes itemIn {
+  from { opacity: 0; translate: 0 30px; scale: 0.985; }
+  to   { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+/* 悬停：只给真正有指针的设备 */
+@media (hover: hover) and (pointer: fine) {
+  .project {
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+                background-color 0.25s ease;
+  }
+  .project:hover {
+    transform: translateY(-5px);
+    background: #ffffff;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.09);
+  }
+
+  .detail-link { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s; }
+  .detail-link:hover { transform: translateX(4px); }
+
+  .gallery .photo {
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s ease;
+  }
+  .gallery .photo:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 46px rgba(0, 0, 0, 0.12);
+  }
+  .gallery .photo:hover img { transform: scale(1.04); }
+
+  .btn { transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+  .btn:hover { transform: scale(1.02); }
+  .btn:active { transform: scale(0.97); }
+
+  .project-img { transition: box-shadow 0.6s ease; }
+  .project-img:hover { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.10); }
+}
+
+/* 项目详情大图：轻微滚动视差（由 motion.js 更新 --parallax-y） */
+.project-img {
+  transform: translate3d(0, var(--parallax-y, 0px), 0);
+  will-change: transform;
+}
+
+/* 减少动态效果偏好 */
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .hero .badge,
+  .hero h1,
+  .hero .sub,
+  .hero-btns {
+    animation: none !important;
+  }
+  .hero::before,
+  .hero::after {
+    animation: none !important;
+  }
+  .motion-ready .motion-item { opacity: 1 !important; }
+  .motion-ready .motion-item.in-view { animation: none !important; }
+  .project,
+  .gallery .photo,
+  .btn,
+  .detail-link {
+    transition: none !important;
+  }
+  .project:hover,
+  .gallery .photo:hover,
+  .btn:hover,
+  .detail-link:hover {
+    transform: none !important;
+  }
+  .gallery .photo:hover img { transform: none !important; }
+  .project-img { transform: none !important; }
+}
