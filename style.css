@@ -23,6 +23,8 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
+picture { display: block; }
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 60px;
@@ -335,6 +337,7 @@ main > .tag {
 
 .gallery .photo {
   display: block;
+  cursor: zoom-in;
   border-radius: 22px;
   overflow: hidden;
   border: 0;
