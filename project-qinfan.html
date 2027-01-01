@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>秦范之战 · 项目详情</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg">
+</head>
+
+<body>
+
+  <nav>
+    <a class="logo" href="index.html">范小皮</a>
+    <div>
+      <a href="log.html">日志</a>
+      <a href="song-aihecheng.html">爱和城</a>
+      <a href="pipixia.html">皮皮虾</a>
+      <a href="games.html">游戏</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <span class="tag">联机小游戏</span>
+    <h2>秦范之战</h2>
+    <p class="doc-line">和好朋友远程下五子棋：网页 + 安卓 APK，还有 Gomocup 级 AI 引擎当陪练。</p>
+
+    <section class="reveal">
+      <h2>起因</h2>
+      <div class="card">
+        <p class="doc-line">想和好朋友秦远程下五子棋。现成的联机平台要么要注册，要么不能聊天、不能记比分。干脆自己写一个只有我们两个人用的对局室。</p>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <h2>方案与实现</h2>
+      <div class="card">
+        <p class="doc-line"><b>规则与联机</b>：15 路无禁手双人五子棋，两人各拿一个专属链接打开即玩，不用注册。服务端用 Node + WebSocket，房间、比分、当前棋局、聊天记录全部持久化，刷新或断线重连不丢。</p>
+        <p class="doc-line"><b>交流</b>：棋盘旁边可以直接发文字和语音消息（最长 60 秒，服务器用 ffmpeg 统一转成 mp3）。</p>
+        <p class="doc-line"><b>AI 对练与代打</b>：秦有 5 档难度的 AI 对练；范有“AI 代打”，优先调用树莓派上自编译的 Rapfi（Gomocup 级开源五子棋引擎，GPLv3），超时或异常自动回退到自写的 Alpha-Beta + VCF 引擎。每步还会随机延迟 2–7 秒，摸起来像人在思考。</p>
+        <p class="doc-line"><b>安卓 APK</b>：原生 WebView 壳，分秦版 / 范版两个包（同签名，minSdk 21 / target 33）。手机上也能离线跟本地 AI 下；联网时优先连树莓派，连不上自动切到 MQTT 公共 broker 直连，再不行就纯本地 AI。</p>
+        <p class="doc-line"><b>部署</b>：树莓派 systemd 开机自启；Tailscale Funnel 提供公网入口，把 8443 端口反代到本机 8787。</p>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <h2>踩过的坑</h2>
+      <div class="card">
+        <p class="doc-line">· Tailscale 更新或重置后 Funnel 配置可能丢，加了一个 oneshot systemd 服务开机重新确保指向。</p>
+        <p class="doc-line">· 安卓后台收邀请要前台服务 + 通知权限；国产 ROM 还得允许自启动、忽略电池优化，不然通知收不到。</p>
+        <p class="doc-line">· APK 升级必须递增 AndroidManifest 里的 versionCode，并且用同一个 keystore 签名。</p>
+        <p class="doc-line">· WebView 里首次使用麦克风、通知要手动授权；原生桥接和网页之间的权限要一起处理。</p>
+        <p class="doc-line">· Rapfi 是 GPLv3，作为独立子进程调用，不把源码混进自己的项目。</p>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <h2>现状</h2>
+      <div class="card">
+        <p class="doc-line">网页版和 APK 1.1 都在日常使用，和秦对战、AI 陪练都正常。AI 引擎有双备份：Rapfi 主用，自写 JS 引擎兜底。</p>
+      </div>
+    </section>
+
+    <section class="reveal" style="text-align:center">
+      <a class="btn btn-ghost" href="index.html#projects">← 返回项目</a>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> 范小皮 · 由树莓派 + GitHub Pages 驱动 🦐</p>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+
+  <script src="motion.js" defer></script>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0f15baa037994c3eb1e41ef00f9eb697"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

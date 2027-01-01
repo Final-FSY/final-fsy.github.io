@@ -23,6 +23,7 @@
   <nav>
     <a class="logo" href="index.html">范小皮</a>
     <div>
+      <a href="log.html">日志</a>
       <a href="song-aihecheng.html">爱和城</a>
       <a href="pipixia.html">皮皮虾</a>
       <a href="games.html">游戏</a>
@@ -31,7 +32,7 @@
 
   <!-- ======== 首页大标题 ======== -->
   <header class="hero">
-    <div class="badge">finalfsy.eu.org · 施工中 🚧</div>
+    <div class="badge">final-fsy.github.io · 施工中 🚧</div>
     <h1>你好，我是<span class="gradient">范小皮</span></h1>
     <p class="sub">
       15 岁，爱折腾电脑软硬件的高中生。<br>
@@ -44,6 +45,16 @@
   </header>
 
   <main>
+
+    <!-- ======== 网站数字 ======== -->
+    <section class="stats-section reveal" aria-label="网站数据">
+      <div class="stats-strip">
+        <div class="site-stat"><b data-count="10">10</b><span>个项目</span></div>
+        <div class="site-stat"><b data-count="8">8</b><span>个小游戏</span></div>
+        <div class="site-stat"><b data-count="5">5</b><span>张摄影</span></div>
+        <div class="site-stat"><b data-count="0" data-suffix=" 元">0 元</b><span>建站预算</span></div>
+      </div>
+    </section>
 
     <!-- ======== 关于我 ======== -->
     <section id="about" class="reveal">
@@ -107,6 +118,71 @@
           <a class="detail-link" href="project-notes.html">查看详情 →</a>
         </div>
 
+        <div class="project">
+          <span class="tag">AI 硬件</span>
+          <h3>范小贱 · 智能音箱</h3>
+          <p>40 元预算 DIY 的语音助手：会聊天、认声音、管米家，还能点 QQ 音乐。</p>
+          <a class="detail-link" href="project-smart-speaker.html">查看详情 →</a>
+        </div>
+
+        <div class="project">
+          <span class="tag">嵌入式</span>
+          <h3>ESP32-S3 小智固件</h3>
+          <p>给小智固件定制唤醒词、自建服务器和网页刷机——固件配好了，板子却翻车了。</p>
+          <a class="detail-link" href="project-esp32.html">查看详情 →</a>
+        </div>
+
+        <div class="project">
+          <span class="tag">联机小游戏</span>
+          <h3>秦范之战</h3>
+          <p>和好朋友远程下五子棋，网页 + 安卓 APK，还有 Rapfi 引擎当 AI 代打。</p>
+          <a class="detail-link" href="project-qinfan.html">查看详情 →</a>
+        </div>
+
+        <div class="project">
+          <span class="tag">硬件逆向</span>
+          <h3>头皮检测仪网页版</h3>
+          <p>逆向 UDP 握手 + RTSP，把只能在 App 里看的检测仪搬进局域网网页。</p>
+          <a class="detail-link" href="project-bte.html">查看详情 →</a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======== 最近在折腾 ======== -->
+    <section id="log" class="reveal">
+      <div class="section-head">
+        <div>
+          <h2>最近在折腾</h2>
+          <p class="section-desc">项目页里放不下的日常，都记在这儿。</p>
+        </div>
+        <a class="detail-link" href="log.html">全部日志 →</a>
+      </div>
+      <div class="log-list">
+        <a class="log-item" href="log.html#2027-01-01">
+          <time datetime="2027-01-01">2027-01-01</time>
+          <div>
+            <h3>全站换成 Apple 官网风，还顺手压了照片</h3>
+            <p>白底、苹果蓝、大标题和毛玻璃导航；照片换成 WebP 缩略图，首页 5 张从 935 KB 压到 144 KB。</p>
+          </div>
+          <span class="log-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="log-item" href="log.html#2026-12-06">
+          <time datetime="2026-12-06">2026-12-06</time>
+          <div>
+            <h3>秦世民 · 暴食状元整活页</h3>
+            <p>金色荣誉证书、点击干饭计数器、食物雨和撒花，纯前端 Canvas + emoji 的整活页。</p>
+          </div>
+          <span class="log-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="log-item" href="log.html#2026-11-21">
+          <time datetime="2026-11-21">2026-11-21</time>
+          <div>
+            <h3>给 DeepSeek key 换血，顺手装了个余额哨兵</h3>
+            <p>排查扣费疑云，弄清 key 的生效位置和网关延迟重启，又写了每 15 分钟查余额的脚本。</p>
+          </div>
+          <span class="log-arrow" aria-hidden="true">→</span>
+        </a>
       </div>
     </section>
 
@@ -167,7 +243,7 @@
 
   <!-- ======== 页脚 ======== -->
   <footer>
-    <p>© <span id="year">2026</span> 范小皮 · 由树莓派 + eu.org 免费域名驱动 🦐</p>
+    <p>© <span id="year">2026</span> 范小皮 · 由树莓派 + GitHub Pages 驱动 🦐</p>
     <p style="margin-top:4px">Powered by 0 元预算</p>
   </footer>
 

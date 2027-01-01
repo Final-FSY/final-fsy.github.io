@@ -9,13 +9,17 @@
     "main > .tag",
     "main > h2",
     "main > .doc-line",
-    "section > h2",
-    "section > .section-desc",
+    "section h2",
+    "section .section-desc",
     ".grid > .project",
     ".card",
     ".gallery .photo",
     ".project-img",
-    ".contact-line"
+    ".contact-line",
+    ".stats-strip > .site-stat",
+    ".log-list > .log-item",
+    ".log-timeline > .log-entry",
+    ".section-head .detail-link"
   ].join(", ");
 
   var items = Array.prototype.slice.call(document.querySelectorAll(SELECTOR));
@@ -50,6 +54,32 @@
     });
   }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
   items.forEach(function (el) { io.observe(el); });
+
+  // 数字条：进入视野后从 0 滚到目标数字
+  var counters = Array.prototype.slice.call(document.querySelectorAll(".site-stat b[data-count]"));
+  if (counters.length) {
+    counters.forEach(function (el) { el.textContent = "0"; });
+    var cio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var el = entry.target;
+        cio.unobserve(el);
+        var target = parseFloat(el.getAttribute("data-count")) || 0;
+        var suffix = el.getAttribute("data-suffix") || "";
+        var start = null;
+        var dur = 900;
+        var step = function (ts) {
+          if (start === null) start = ts;
+          var p = Math.min((ts - start) / dur, 1);
+          var eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(eased * target) + suffix;
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+    }, { threshold: 0.5 });
+    counters.forEach(function (el) { cio.observe(el); });
+  }
 
   // 导航栏滚动状态
   var nav = document.querySelector("nav");

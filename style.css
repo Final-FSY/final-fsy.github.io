@@ -575,3 +575,163 @@ nav.nav-scrolled {
   .gallery .photo:hover img { transform: none !important; }
   .project-img { transform: none !important; }
 }
+
+
+/* ============================================================
+   新增内容模块：数字条 / 折腾日志
+   ============================================================ */
+
+/* 首页数字条 */
+.stats-section { margin-bottom: 100px; }
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  padding: 8px 0 4px;
+}
+.site-stat { text-align: center; padding: 0 8px; }
+.site-stat b {
+  display: block;
+  font-size: clamp(40px, 5.5vw, 62px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.site-stat span {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+/* 首页“最近在折腾” */
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.section-head h2 { margin-bottom: 10px; }
+.section-head .section-desc { margin-bottom: 0; }
+.section-head .detail-link { margin-top: 0; }
+
+.log-list {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  padding: 4px 34px;
+}
+.log-item {
+  display: grid;
+  grid-template-columns: 112px 1fr auto;
+  gap: 22px;
+  align-items: start;
+  padding: 26px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.log-item:last-child { border-bottom: none; }
+.log-item:hover { text-decoration: none; }
+.log-item time {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  padding-top: 5px;
+}
+.log-item h3 {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 6px;
+  transition: color 0.2s ease;
+}
+.log-item p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+.log-arrow {
+  color: var(--link);
+  font-size: 20px;
+  line-height: 1.2;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .log-item:hover h3 { color: var(--link); }
+  .log-item:hover .log-arrow { transform: translateX(4px); }
+}
+
+/* 日志归档页 */
+.log-timeline { margin-top: 44px; }
+.log-entry {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 28px;
+  scroll-margin-top: 70px;
+}
+.log-entry:last-child { margin-bottom: 0; }
+.log-date {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  padding-top: 30px;
+}
+.log-date b {
+  display: block;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+}
+.log-body {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  padding: 30px 34px;
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+}
+.log-body h3 {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin: 4px 0 10px;
+}
+.log-body p { color: var(--muted); }
+.log-body p + p { margin-top: 12px; }
+.log-body .tag { margin-bottom: 6px; }
+
+@media (max-width: 734px) {
+  .stats-section { margin-bottom: 70px; }
+  .stats-strip { grid-template-columns: repeat(2, 1fr); gap: 30px 12px; }
+  .site-stat b { font-size: 42px; }
+  .log-list { padding: 4px 22px; border-radius: 22px; }
+  .log-item { grid-template-columns: 1fr; gap: 4px; padding: 22px 0; }
+  .log-item time { padding-top: 0; }
+  .log-item h3 { font-size: 19px; }
+  .log-arrow { display: none; }
+  .log-entry { grid-template-columns: 1fr; gap: 10px; margin-bottom: 22px; }
+  .log-date { padding-top: 0; display: flex; align-items: baseline; gap: 8px; }
+  .log-date b { display: inline; font-size: 15px; margin-top: 0; }
+  .log-body { padding: 24px; border-radius: 22px; }
+  .log-body h3 { font-size: 21px; }
+}

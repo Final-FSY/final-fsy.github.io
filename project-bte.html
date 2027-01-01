@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>头皮检测仪 · 局域网网页版 · 项目详情</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg">
+</head>
+
+<body>
+
+  <nav>
+    <a class="logo" href="index.html">范小皮</a>
+    <div>
+      <a href="log.html">日志</a>
+      <a href="song-aihecheng.html">爱和城</a>
+      <a href="pipixia.html">皮皮虾</a>
+      <a href="games.html">游戏</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <span class="tag">硬件逆向</span>
+    <h2>头皮检测仪 · 局域网网页版</h2>
+    <p class="doc-line">把一台只肯给 App 看的头皮检测仪，变成家里任何设备都能打开的网页直播。</p>
+
+    <section class="reveal">
+      <h2>起因</h2>
+      <div class="card">
+        <p class="doc-line">白天鹅头皮检测仪只能在手机 App 里看画面，想在电脑、平板或大屏上看，最好还能随时抓拍。仪器本质上是个 RTSP 摄像头，但厂商没打算让第三方接进来。</p>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <h2>方案与实现</h2>
+      <div class="card">
+        <p class="doc-line"><b>协议逆向</b>：仪器不会直接开放 7070 端口。要先向 22331/UDP 发 4 字节握手 <b>a5 f5 01 00</b>，收到应答后 7070 才开始监听；RTSP 路径是 <b>rtsp://…:7070/webcam</b>，SDP 为 RTP/JPEG，只支持 UDP 传输（TCP 回 461）。</p>
+        <p class="doc-line"><b>链路</b>：Orange Pi Zero 3 同时连接仪器热点和家里 Wi-Fi；ffmpeg 拉 RTSP 流，Python 服务转成网页 MJPEG：<b>/stream</b> 实时流、<b>/snap.jpg</b> 单帧抓拍、<b>/status</b> 帧数和延迟状态；网页底部可以抓拍或隐藏界面。</p>
+        <p class="doc-line"><b>运维</b>：systemd 开机自启 + 看门狗；<b>bte-mode.sh</b> 一键在网页模式 / App 模式之间切换（仪器同一时间只允许一个客户端）。</p>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <h2>踩过的坑</h2>
+      <div class="card">
+        <p class="doc-line">· 不发 UDP 握手，7070 根本不监听；只发一次可能丢，需要循环重试。</p>
+        <p class="doc-line">· RTSP 不支持 interleaved TCP，这就是 App 在双层 NAT 下一直转圈的原因。</p>
+        <p class="doc-line">· 仪器只允许一个客户端：Orange Pi 占着时手机 App 就连不上，只能在两个模式之间切换。</p>
+        <p class="doc-line">· 画面接近全黑（平均亮度只有 18/255）：链路正常，怀疑是镜头盖没开或环形补光灯没亮。</p>
+        <p class="doc-line">· 补光灯命令 0x00–0x0F × 参数 0/1 全试过都没反应，可能需要抓 App 的包或者走 BLE 再研究。</p>
+        <p class="doc-line">· 仪器电量低时热点会消失，必须一直保持充电开机。</p>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <h2>现状</h2>
+      <div class="card">
+        <p class="doc-line">局域网网页直播链路已经跑通：能看实时流、抓拍、查状态，VLC 也能直接播。画面亮度和补光灯控制还没解决，低延迟 WebRTC 方案也还在 TODO 里。</p>
+      </div>
+    </section>
+
+    <section class="reveal" style="text-align:center">
+      <a class="btn btn-ghost" href="index.html#projects">← 返回项目</a>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> 范小皮 · 由树莓派 + GitHub Pages 驱动 🦐</p>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+
+  <script src="motion.js" defer></script>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0f15baa037994c3eb1e41ef00f9eb697"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

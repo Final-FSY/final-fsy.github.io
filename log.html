@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>折腾日志 · 范小皮的网站</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg">
+</head>
+
+<body>
+
+  <nav>
+    <a class="logo" href="index.html">范小皮</a>
+    <div>
+      <a href="log.html">日志</a>
+      <a href="song-aihecheng.html">爱和城</a>
+      <a href="pipixia.html">皮皮虾</a>
+      <a href="games.html">游戏</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <span class="tag">Log</span>
+    <h2>折腾日志</h2>
+    <p class="doc-line">想到什么记什么：网站、家里的设备、踩过的坑，还有一些没什么用但好玩的折腾。</p>
+
+    <section class="reveal">
+      <div class="log-timeline">
+
+      <article class="log-entry" id="2027-01-01">
+        <div class="log-date">2027<b>01-01</b></div>
+        <div class="log-body">
+          <span class="tag">网站</span>
+          <h3>全站换成 Apple 官网风，还顺手压了照片</h3>
+        <p>趁着元旦把网站翻新了一遍：白底、近黑文字、苹果蓝按钮、SF Pro 字体栈、44px 毛玻璃导航、两列卡片网格。后来没忍住又加了一波动效：首屏光晕、分层入场、滚动错峰显现、悬停反馈和详情页图片视差。</p>
+        <p>照片也全部换成 WebP 缩略图：首页 5 张从 935 KB 压到 144 KB，点击还是打开全尺寸原图。项目详情页的大图也顺手压了一遍。</p>
+        </div>
+      </article>
+
+      <article class="log-entry" id="2026-12-06">
+        <div class="log-date">2026<b>12-06</b></div>
+        <div class="log-body">
+          <span class="tag">整活</span>
+          <h3>秦世民 · 暴食状元整活页</h3>
+        <p>给同学秦世民做了个“暴食状元”整活页：金色荣誉证书、点击干饭计数器、食物雨、撒花画布、解锁徽章，还有一大串状元语录。</p>
+        <p>纯前端 Canvas + emoji，没有任何依赖。图个乐，入口后来从首页撤下了，但页面还在。</p>
+        </div>
+      </article>
+
+      <article class="log-entry" id="2026-11-21">
+        <div class="log-date">2026<b>11-21</b></div>
+        <div class="log-body">
+          <span class="tag">安全</span>
+          <h3>给 DeepSeek key 换血，顺手装了个余额哨兵</h3>
+        <p>发现后台有莫名其妙的扣费记录，排查后没发现盗用痕迹，但还是决定换 key 保险。弄清了两件事：key 真正生效在 OpenClaw 的 sqlite 里，改完要重启网关；重启会把自己杀掉，得用 systemd-run 延迟重启。</p>
+        <p>顺手写了每 15 分钟查一次余额的哨兵脚本和告警文件，余额异常就留记录。</p>
+        </div>
+      </article>
+
+      <article class="log-entry" id="2026-11-20">
+        <div class="log-date">2026<b>11-20</b></div>
+        <div class="log-body">
+          <span class="tag">歌曲</span>
+          <h3>《爱和城》歌曲页 v2：红黑海报 + 答题卡歌词</h3>
+        <p>把之前 AI 写的歌重新做了一版视觉：去色压暗的校园照、扫描线、印章“AI 创作 请勿对号入座”、校训跑马灯、6:20 / 6:38 / 22:00 作息数字卡，歌词做成答题卡样式，底部还加了迷你播放条。</p>
+        <p>歌长 4:04，词曲都是 AI 生成，页面里保留了“艺术表达、请勿对号入座”的说明。</p>
+        </div>
+      </article>
+
+      <article class="log-entry" id="2026-08-30">
+        <div class="log-date">2026<b>08-30</b></div>
+        <div class="log-body">
+          <span class="tag">黑苹果</span>
+          <h3>给 X230i 装黑苹果，卡在 UEFI 不认 U 盘</h3>
+        <p>旧联想 X230i 想装 High Sierra：U 盘从 MBR 改成 GPT，OpenCore、AirportItlwm、config.plist 都配好了，结果这块老 UEFI 根本不扫描外接 USB 的 ESP，只出现 Legacy 启动项，OpenCore 直接黑屏。</p>
+        <p>最后的方案是把 OpenCore 装进内置硬盘的 EFI 分区，由它来引导 U 盘安装器和 Windows / Ubuntu。马上开学，项目先挂起，U 盘和安装脚本都留着等以后继续。</p>
+        </div>
+      </article>
+
+      <article class="log-entry" id="2026-08-29">
+        <div class="log-date">2026<b>08-29</b></div>
+        <div class="log-body">
+          <span class="tag">智能音箱</span>
+          <h3>树莓派版「范小贱」跑通</h3>
+        <p>本地 SenseVoice 识别唤醒词“范小贱”，连带近音词做模糊匹配，接小智服务 + 本地 TTS，实现唤醒 → 对话 → 播放全链路；同时打通 Home Assistant 米家控制和 QQ 音乐点歌。</p>
+        <p>ESP32-S3 硬件那边翻车了：买的杂牌板配 XMC flash，和芯片硬件级不兼容，所有固件都报 XMC startup fail。先让树莓派版顶着，等换板。</p>
+        </div>
+      </article>
+
+      <article class="log-entry" id="2026-08-24">
+        <div class="log-date">2026<b>08-24</b></div>
+        <div class="log-body">
+          <span class="tag">建站</span>
+          <h3>范小皮的网站开张</h3>
+        <p>用纯手写 HTML / CSS / JS 搭了第一个版本：首页、项目详情、游戏大厅、学习笔记，0 元预算。最早跑在树莓派的本地服务器上，后来搬到 GitHub Pages。</p>
+        <p>第一版是深色 + 虾橙配色——后来被苹果官网风取代了，算是网站的“史前时代”。</p>
+        </div>
+      </article>
+
+      <article class="log-entry" id="2026-08-20">
+        <div class="log-date">2026<b>08-20</b></div>
+        <div class="log-body">
+          <span class="tag">电视盒子</span>
+          <h3>Orange Pi 刷成安卓电视盒子 + 毫秒级网页遥控</h3>
+        <p>给 Orange Pi Zero 3 刷了 Android 12 TV 固件，接三星电视当盒子用；又写了手机网页遥控：树莓派常驻 adb 管道 → C 注入器直写 /dev/input/event1，单键延迟约 1 毫秒。</p>
+        <p>踩了不少坑：sunxi 输入设备吃的是 Android keycode 不是 Linux keycode；CEC 会误唤醒电视；手滑改了 /vendor 里的 init rc 把盒子搞到卡 Logo，最后重刷固件才救回来。</p>
+        </div>
+      </article>
+
+      <article class="log-entry" id="2026-08-16">
+        <div class="log-date">2026<b>08-16</b></div>
+        <div class="log-body">
+          <span class="tag">家庭网络</span>
+          <h3>全屋 DNS 广告拦截下线</h3>
+        <p>AdGuard Home 全屋去广告上线没几天，验证码、部分 App 登录被误伤，调白名单效果有限。干脆清空路由器 DHCP DNS 恢复默认，全屋拦截下线，AdGuard 只留给自己设备手动用。</p>
+        <p>经验没白费：DNS 拦截原理、小米路由器后台接口逆向、静态 IP 配置都记在项目页和笔记里了。</p>
+        </div>
+      </article>
+
+      </div>
+    </section>
+
+    <section class="reveal" style="text-align:center; margin-top:50px">
+      <a class="btn btn-ghost" href="index.html">← 回首页</a>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> 范小皮 · 由树莓派 + GitHub Pages 驱动 🦐</p>
+    <p style="margin-top:4px">日志想到就更，没更新就是在上学。</p>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+
+  <script src="motion.js" defer></script>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0f15baa037994c3eb1e41ef00f9eb697"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

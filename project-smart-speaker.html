@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>范小贱 · 智能音箱 · 项目详情</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg">
+</head>
+
+<body>
+
+  <nav>
+    <a class="logo" href="index.html">范小皮</a>
+    <div>
+      <a href="log.html">日志</a>
+      <a href="song-aihecheng.html">爱和城</a>
+      <a href="pipixia.html">皮皮虾</a>
+      <a href="games.html">游戏</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <span class="tag">AI 硬件</span>
+    <h2>范小贱 · 智能音箱</h2>
+    <p class="doc-line">40 元预算的 DIY 语音助手：会聊天、认声音、管米家，还能点 QQ 音乐。</p>
+
+    <section class="reveal">
+      <h2>起因</h2>
+      <div class="card">
+        <p class="doc-line">一直想有一台自己的智能音箱：能聊天、能控制家里的设备，最好还能认得出是谁在说话。成品音箱要么贵，要么数据全在云端，于是决定自己折腾一个——树莓派跑服务端，ESP32-S3 做硬件终端，预算压在 40 元以内。</p>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <h2>方案与实现</h2>
+      <div class="card">
+        <p class="doc-line"><b>硬件（约 38 元）</b>：ESP32-S3 N16R8 开发板（约 24 元）+ INMP441 I2S 数字麦克风（约 9 元）+ MAX98357A 功放（约 5 元）+ 旧 4Ω3W 喇叭（闲置，0 元）。</p>
+        <p class="doc-line"><b>服务端</b>：树莓派上跑 xiaozhi-esp32-server（8000 端口）+ 本地 TTS（vits-icefall 中文模型，8083）+ 声纹识别服务（8084）+ 浏览器 Web 演示桥（8082）。</p>
+        <p class="doc-line"><b>接入能力</b>：Home Assistant 控制米家设备、QQ 音乐点歌、声纹识别区分不同家庭成员，还试过主动搭话、闹钟和填充语气词这些小技能。</p>
+        <p class="doc-line"><b>唤醒词</b>：ESP32 端用预置“你好小智”；树莓派版用本地 SenseVoice 识别“范小贱”和近音词（模糊匹配），不依赖云端。</p>
+        <p class="doc-line"><b>树莓派版</b>：没有 ESP32 也能用麦克风 + 喇叭跑通完整链路——唤醒 → 识别 → 小智回答 → 本地 TTS → 喇叭播放。</p>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <h2>踩过的坑</h2>
+      <div class="card">
+        <p class="doc-line">· 买的杂牌 ESP32-S3 开发板配了 XMC 25QH128C flash，和芯片硬件级不兼容：所有固件、频率、模式、供电组合都报 <b>bootloader_flash: XMC flash startup fail</b>，换 DIO/QIO 也没用。结论：买板认乐鑫、合宙、微雪这些牌子。</p>
+        <p class="doc-line">· 小智固件默认连官方服务器，要自建必须逐项改配置指向树莓派。</p>
+        <p class="doc-line">· 填充语气词“Umm”被 TTS 念成字母 U-M-M，听着很出戏，最后先停用。</p>
+        <p class="doc-line">· 树莓派 CPU 跑本地语音模型要挑轻量版本；本地 TTS 速度不算快，但日常对话够用。</p>
+        <p class="doc-line">· 唤醒词列表里藏着一堆预设词，清理时要看完整列表，不然容易误唤醒。</p>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <h2>现状</h2>
+      <div class="card">
+        <p class="doc-line">树莓派版“范小贱”已经跑通：能唤醒、能聊天、能控制家电、能点歌。ESP32 硬件版因为开发板 flash 翻车暂时搁置，等换一块正牌 ESP32-S3 再继续。</p>
+      </div>
+    </section>
+
+    <section class="reveal" style="text-align:center">
+      <a class="btn btn-ghost" href="index.html#projects">← 返回项目</a>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> 范小皮 · 由树莓派 + GitHub Pages 驱动 🦐</p>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+
+  <script src="motion.js" defer></script>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0f15baa037994c3eb1e41ef00f9eb697"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

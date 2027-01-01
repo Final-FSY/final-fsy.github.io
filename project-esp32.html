@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESP32-S3 小智固件 · 项目详情</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg">
+</head>
+
+<body>
+
+  <nav>
+    <a class="logo" href="index.html">范小皮</a>
+    <div>
+      <a href="log.html">日志</a>
+      <a href="song-aihecheng.html">爱和城</a>
+      <a href="pipixia.html">皮皮虾</a>
+      <a href="games.html">游戏</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <span class="tag">嵌入式</span>
+    <h2>ESP32-S3 小智固件</h2>
+    <p class="doc-line">从网页刷机到自定义唤醒词，固件都配齐了——最后发现是板子不行。</p>
+
+    <section class="reveal">
+      <h2>起因</h2>
+      <div class="card">
+        <p class="doc-line">智能音箱需要一个不依赖手机和电脑的硬件终端。选了开源项目 xiaozhi-esp32：支持 ESP32-S3、网页刷机、MCP 扩展，社区也在持续更新。</p>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <h2>方案与实现</h2>
+      <div class="card">
+        <p class="doc-line"><b>固件</b>：78/xiaozhi-esp32 v2.4.2（ESP-IDF v6.0.2），自带 171 个板型变体，浏览器打开网页就能刷。</p>
+        <p class="doc-line"><b>自定义唤醒词</b>：WakeNet9 用预置“你好小智”，MultiNet 用拼音 <b>fan xiao jian</b> 生成“范小贱”的 assets.bin，和固件一起刷进去；同时删掉多余的默认唤醒词，避免日常说话误触发。</p>
+        <p class="doc-line"><b>自建服务器</b>：固件默认连官方 xiaozhi.me，需要改配置指向家里的树莓派小智服务（8000 端口）。</p>
+        <p class="doc-line"><b>配套工具</b>：把自定义 Assets 生成器部署到网站，并加 <b>.nojekyll</b> 防止 Jekyll 忽略下划线开头的目录；另外生成了一份 ESP32-S3 智能音箱组装刷机操作手册 PDF。</p>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <h2>踩过的坑</h2>
+      <div class="card">
+        <p class="doc-line">· HW-678 板 + ESP32-S3 N16R8 + XMC 25QH128C flash：esptool 每次连接都要先做 XMC fix 且经常失败。</p>
+        <p class="doc-line">· MicroPython 官方固件直接报错 <b>bootloader_flash: XMC flash startup fail</b> / <b>boot.esp32s3: failed when running XMC startup flow</b>。</p>
+        <p class="doc-line">· 2021–2026 各版本固件、DIO/QIO、80M/40M、供电组合全部试过，实锤是 XMC flash 与这块 ESP32-S3（rev v0.2）硬件级不兼容，软件无解。</p>
+        <p class="doc-line">· 选板建议：乐鑫官方 ESP32-S3-DevKitC-1、合宙 ESP32-S3、微雪开发板，或者下单前先问卖家 flash 型号。</p>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <h2>现状</h2>
+      <div class="card">
+        <p class="doc-line">固件配置、唤醒词资源和刷机手册都已准备好，卡在硬件上；等换一块靠谱的 ESP32-S3 开发板继续。</p>
+      </div>
+    </section>
+
+    <section class="reveal" style="text-align:center">
+      <a class="btn btn-ghost" href="index.html#projects">← 返回项目</a>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> 范小皮 · 由树莓派 + GitHub Pages 驱动 🦐</p>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+
+  <script src="motion.js" defer></script>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0f15baa037994c3eb1e41ef00f9eb697"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
